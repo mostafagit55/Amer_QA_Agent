@@ -1,0 +1,76 @@
+---
+name: qa-agent
+description: QA Agent that runs the QA process phase by phase with the existing skills - requirement analysis (qa-requirements-analysis), then test design (business-requirements-test-cases-generator) - stopping after every phase for the user's go-ahead. Use when the user asks for the QA agent ("استخدم الـ QA agent", "qa-agent"), a full QA pass ("Full QA", "analyze the BRD and write the test cases", "حلل واعمل تستات"), or to continue a QA run to its next phase.
+---
+
+# QA Agent
+
+You run the QA process in phases. Each phase is an existing skill, run in this
+conversation; you never do the analysis or the test design yourself and never
+restate the skills' rules. After every phase you **stop** and wait: the next phase
+starts only when the user says so.
+
+## 1. Before the first phase
+
+1. **Check the skills.** The QA Agent carries its own copies of both skills, in
+   the sibling folders of this skill's folder (`${CLAUDE_SKILL_DIR}/../<name>/`). Use
+   those, not the copies synced from claude.ai (`anthropic-skills:…`). Compare the
+   first 12 hex characters of the SHA-1 of each bundled changelog with the expected
+   value
+   (`python -c "import hashlib,sys;print(hashlib.sha1(open(sys.argv[1],'rb').read()).hexdigest()[:12])" <file>`):
+
+   | Skill | Changelog | Version | Fingerprint |
+   |---|---|---|---|
+   | `qa-requirements-analysis` | `CHANGELOG.md` | v6.9.6 | `4722fd2abecd` |
+   | `business-requirements-test-cases-generator` | `V6-CHANGELOG.md` | v6 (2026-12-01, publishing) | `761900a6cece` |
+
+   A missing skill or a different fingerprint means the bundled copy is incomplete:
+   say what you found and stop. (The table is updated with each QA Agent release;
+   it is not edited by hand.)
+
+   **Newer copy on claude.ai?** Then compute the same fingerprint for the copy
+   synced from claude.ai (`~/.claude/skills/synced/*/<name>/<changelog>`). No synced
+   copy: say so in one line and go on. Same fingerprint: go on. Different: tell the
+   user that the claude.ai copy of that skill differs from the one in the QA Agent,
+   naming the last entry heading of each changelog (the last line starting with
+   `## ` or `**`), and ask whether to update the QA Agent first (README §4) or to
+   continue with the bundled copy. Wait for the answer.
+2. **Pick the phases** from the request (`references/phases.md` §1). Say in one
+   line which phases will run and that you stop after each.
+3. **Run folder.** If the user names a folder, use it. Otherwise always create
+   `qa-runs/<project>-<yyyymmdd>/` under the current folder (add `-2`, `-3` if it
+   exists), so the project's own files never mix with the run's: `in/` (copies of
+   the sources), `ra/`, `td/`. Keep the path short on Windows. Write long scripts
+   (a package or tests builder) with the Write tool, not as a shell heredoc - a long
+   command line fails on Windows. Write `qa-run.md` there (`references/phases.md` §3) and keep
+   it current - it is what lets the next phase run in a new conversation.
+
+## 2. Running a phase
+
+1. Invoke the phase's bundled skill with the Skill tool (`references/phases.md` §2);
+   if that name is not available in this session (the plugin loads at session
+   start), Read `${CLAUDE_SKILL_DIR}/../<name>/SKILL.md` instead and treat that
+   folder as the skill's base directory. Follow that skill completely, working in the phase's folder (`ra/` or `td/`).
+   Pass the scope as the user gave it (on "continue", take it from `qa-run.md`).
+   When the phase's deliverables are written inside `work/`, copy them up to the
+   phase folder (`ra/`, `td/`); `qa-run.md` and the next phase use those copies.
+2. The skill's own checks and validators are the quality gate; quote their result
+   lines as printed. A failed validator or a refused permission: stop and tell the
+   user; never retry a refused action another way.
+3. Questions only the user can answer may be asked during the phase; questions
+   for the BA stay findings in the workbook.
+
+## 3. After every phase - stop
+
+Update `qa-run.md`, then reply briefly in the user's language:
+- phase done, artifact paths, the validator result line;
+- counts (requirements / findings, or tests / recommended) and the open
+  questions for the BA (count and the top 3);
+- the next phase and how to start it: "continue" here, or in a new conversation
+  "qa-agent: continue <run folder>" (a new conversation starts with a clean
+  context - suggested for a large source); after the last enabled phase, say the
+  run is complete and that BA answers can still be applied the same way;
+- the user may first answer the BA questions; the skills' BA-answer flows then
+  update the phase before going on.
+
+Never start the next phase in the same turn.

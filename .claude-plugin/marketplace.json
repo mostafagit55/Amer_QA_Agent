@@ -1,0 +1,14 @@
+{
+  "name": "qa-agent-marketplace",
+  "description": "QA Agent: requirement analysis and test design, phase by phase.",
+  "owner": {
+    "name": "Amer_QA_ Agent"
+  },
+  "plugins": [
+    {
+      "name": "qa-agent",
+      "source": "./",
+      "description": "Runs requirement analysis then test design phase by phase, with the bundled qa-requirements-analysis and business-requirements-test-cases-generator skills."
+    }
+  ]
+}
