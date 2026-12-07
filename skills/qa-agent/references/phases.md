@@ -17,12 +17,12 @@
 | Phase | Skill (Skill tool name) | Works in | Needs | Produces |
 |---|---|---|---|---|
 | RA | `qa-agent:qa-requirements-analysis` (bundled) | `ra/` | sources, scope | Analysis Package (JSON), RA workbook |
-| TD | `qa-agent:business-requirements-test-cases-generator` (bundled) | `td/` | sources, scope; with an RA: its package **and** workbook (the copies in `ra/`) | test-case workbook, `work/tests.json` |
+| TD | `qa-agent:business-requirements-test-cases-generator` (bundled) | `td/` | sources, scope; with an RA: its package **and** workbook (the latest version in `ra/`) | test-case workbook, `work/tests.json` |
 
 **RA to TD in one run folder.** Before TD starts, copy `ra/work/source.md`,
 `structure.json`, `source_ids.json`, `map_report.txt`, `map_fingerprint.txt`,
 `images/` and `embedded/` (those present) to `td/work/`, when the sources are the
-same files and both bundled skills' `scripts/map_source.py` are byte-identical
+same files with the same fingerprints and both bundled skills' `scripts/map_source.py` are byte-identical
 (compare them). `map_source.py` then reuses the map when the generator runs it with the
 same options (pass the RA's `--pattern` options if it used any).
 
@@ -36,13 +36,52 @@ into agentex specs, then `agentex:test-execution` runs them; Bug report -
 ```
 # QA run: <project> - <scope>
 Request: <the user's words>
-Sources: in/<file> (sha1 <first 12>)
+Sources: BRD\<file>.docx (sha1 <first 12>)   (pasted text: pasted <timestamp>.md)
 Skills: qa-requirements-analysis 4722fd2abecd · generator 761900a6cece
 | Phase | Status | Artifacts | Validator |
-| RA | done 2026-12-01 | ra/<package>.json, ra/<workbook>.xlsx | {"errors": 0 ...} |
+| RA | done 2026-12-01 | v1 | {"errors": 0 ...} |
 | TD | next | - | - |
 (Status: running / done <date> / stopped <reason> / next)
+| Phase | Version | Time | Reason | Input | Files |
+| RA | v1 | 2026-12-01_14-30-12 | first analysis | BRD\<file>.docx (sha1 …) | ra/<package> v1 ….json, ra/<workbook> v1 ….xlsx |
+| RA | v2 | 2026-12-03_10-15-03 | BA answers | ra/<workbook> v1 - BA answers.xlsx | ra/… v2 … |
+| TD | v1 | 2026-12-03_11-00-40 | first design, on RA v2 | ra/… v2 … | td/<workbook> v1 ….xlsx |
 Open for the BA: <n> (RA findings) / <n> (new TD clarifications, TCQ-)
 (after the last enabled phase - Next: "run complete; BA answers: return the workbook and say continue")
 Next: TD with the RA - say "continue" (here or "qa-agent: continue <this folder>")
 ```
+
+## 4. Versions
+
+Every delivery of a phase - the first one and every update - is a new version in
+the phase folder; nothing there is ever overwritten.
+
+- **Name.** `<deliverable name> v<N> <timestamp>.<ext>`, e.g.
+  `Shop - Requirement Analysis v2 2026-12-09_10-15-03.xlsx`. `N` counts per phase
+  (RA and TD separately). The timestamp is local time
+  (`python -c "import datetime;print(datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S'))"`),
+  the same for all files of one version. The skills keep writing their own names
+  inside `work/`; only the copy up to the phase folder carries the version.
+- **Reasons.** A new version comes from: BA answers, a new version of a source, an
+  extended scope (a module or story added), or a correction the user asks for. Two
+  reasons that arrive together are two versions, each with its own row: a new source
+  version first, then BA answers.
+- **Input.** Record what brought the version: a source by path and fingerprint (not
+  copied); a workbook returned with BA answers is saved beside the version it
+  answers as `<its name without the version suffix> v<N> - BA answers.xlsx` (that
+  file is the input; the returned original stays where the user put it); a user
+  correction by the user's words.
+- **What is copied up.** The workbook (and for RA the package); TD's `work/tests.json`
+  stays in `work/` (the generator recovers it from the workbook).
+- **BA answers.** The user says where the returned workbook is; if not, ask. A
+  `- BA answers` file is an input, never a version.
+- **Update flows.** The latest version (the highest `v<N>` that carries a timestamp) is the previous delivery: pass
+  it to the skill's update flow (`--previous` and the like). TD with an RA uses the
+  latest RA version; record which one in the TD row.
+- **New source version.** Update `Sources:` in `qa-run.md` to the new file and
+  fingerprint. Before mapping it, move the phase's previous map (`work/source.md`,
+  `structure.json`, `source_ids.json`) to `work/previous/`: when the old file was
+  overwritten in place, that is the only copy of the old text, and the new-version
+  flows compare against it.
+- `work/` is the skill's working folder: it holds the latest version's work and is
+  overwritten by the next one.

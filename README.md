@@ -83,11 +83,18 @@ Or type `/qa-agent:qa-agent` followed by your request.
 ### Output
 ```
 qa-runs\<project>-<date>\
-├── in\        copy of the source
-├── ra\        RA workbook + Analysis Package
-├── td\        test-case workbook (+ work\tests.json)
-└── qa-run.md  status of each phase and what comes next
+├── ra\
+│   ├── <project> - Requirement Analysis v1 2026-12-07_14-30-12.xlsx
+│   ├── <project> - Analysis Package v1 2026-12-07_14-30-12.json
+│   ├── <project> - Requirement Analysis v1 - BA answers.xlsx    (the returned workbook)
+│   ├── <project> - Requirement Analysis v2 2026-12-09_10-15-03.xlsx
+│   ├── <project> - Analysis Package v2 2026-12-09_10-15-03.json
+│   └── work\  working files of the latest version
+├── td\        test-case workbook v1, v2 ... (+ work\)
+└── qa-run.md  sources, status of each phase, every version and why it was made
 ```
+- **Sources are not copied.** `qa-run.md` records each source file's path and fingerprint. If a source file changes, the QA Agent notices on `continue` and asks whether to analyze the new version. Keep a new version of a BRD under a new name (`BRD v1.3.docx`) so the old text stays available for comparison.
+- **Nothing is overwritten.** Each update (BA answers, a new source version, an added scope, a correction you ask for) adds a new version beside the old ones; the highest `v` is the latest.
 
 ---
 

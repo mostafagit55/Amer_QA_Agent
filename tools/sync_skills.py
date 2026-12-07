@@ -34,7 +34,7 @@ SKILLS = {
 INSTALLED = Path.home() / ".claude" / "skills" / "qa-agent"
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc")
 ORCHESTRATOR = "qa-agent"                       # skills/qa-agent: written here, never copied over
-NOT_INSTALLED = {"tools", "SKILL.md", "references"}   # plugin-root entries; the last two are stale
+NOT_INSTALLED = {"tools", ".git", "SKILL.md", "references"}   # plugin-root entries; the last two are stale
 
 
 def install_ignore(d, names):
@@ -46,7 +46,7 @@ def install_ignore(d, names):
 
 def files(root):
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*"))
-            if p.is_file() and "__pycache__" not in p.parts}
+            if p.is_file() and "__pycache__" not in p.parts and ".git" not in p.parts}
 
 
 def fingerprint(path):

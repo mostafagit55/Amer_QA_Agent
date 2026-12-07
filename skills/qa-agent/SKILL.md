@@ -39,25 +39,38 @@ starts only when the user says so.
    line which phases will run and that you stop after each.
 3. **Run folder.** If the user names a folder, use it. Otherwise always create
    `qa-runs/<project>-<yyyymmdd>/` under the current folder (add `-2`, `-3` if it
-   exists), so the project's own files never mix with the run's: `in/` (copies of
-   the sources), `ra/`, `td/`. Keep the path short on Windows. Write long scripts
+   exists), so the project's own files never mix with the run's: `ra/`, `td/`. Keep
+   the path short on Windows. Write long scripts
    (a package or tests builder) with the Write tool, not as a shell heredoc - a long
    command line fails on Windows. Write `qa-run.md` there (`references/phases.md` §3) and keep
    it current - it is what lets the next phase run in a new conversation.
+4. **Sources are not copied.** Record each source file in `qa-run.md` by its path
+   (relative to the folder the run started from) and
+   fingerprint (the same 12-character SHA-1 as above); the skills read it where it is.
+   Text pasted in chat has no file: write it once to the run folder as
+   `pasted <timestamp>.md` (never overwritten) and record that.
 
 ## 2. Running a phase
 
-1. Invoke the phase's bundled skill with the Skill tool (`references/phases.md` §2);
+1. **On "continue", check the sources first.** Recompute each source's fingerprint;
+   one that differs from `qa-run.md` (or a missing file) means the source changed:
+   mark the phase `stopped source changed` in `qa-run.md`, say so and ask whether to
+   run the new-version flow or stop. Never go on silently with a changed source.
+2. Invoke the phase's bundled skill with the Skill tool (`references/phases.md` §2);
    if that name is not available in this session (the plugin loads at session
    start), Read `${CLAUDE_SKILL_DIR}/../<name>/SKILL.md` instead and treat that
    folder as the skill's base directory. Follow that skill completely, working in the phase's folder (`ra/` or `td/`).
    Pass the scope as the user gave it (on "continue", take it from `qa-run.md`).
-   When the phase's deliverables are written inside `work/`, copy them up to the
-   phase folder (`ra/`, `td/`); `qa-run.md` and the next phase use those copies.
-2. The skill's own checks and validators are the quality gate; quote their result
+   Wherever the skill writes to its outputs or working folder (`<outputs>`, `<out>`,
+   its checkpoint zip), that is the phase's `work/`, never `ra/` or `td/` themselves.
+   Pasted text is passed as the source file `pasted <timestamp>.md`.
+   Copy the phase's deliverables up to the phase folder (`ra/`, `td/`) as a new
+   version (`references/phases.md` §4); `qa-run.md` and the next phase use those copies.
+   A file in `ra/` or `td/` is never overwritten.
+3. The skill's own checks and validators are the quality gate; quote their result
    lines as printed. A failed validator or a refused permission: stop and tell the
    user; never retry a refused action another way.
-3. Questions only the user can answer may be asked during the phase; questions
+4. Questions only the user can answer may be asked during the phase; questions
    for the BA stay findings in the workbook.
 
 ## 3. After every phase - stop
