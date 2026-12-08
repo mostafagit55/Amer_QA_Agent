@@ -226,7 +226,7 @@ Each Additional Edge Case must use the same detailed structure and execution-ori
 **Structure resolution (V5.9).**
 
 - The `Additional Edge Cases` tab carries the **same fourteen fields, in the same order and under the same header names**, as `Detailed Test Cases` (Ref 04 Section 10), including the header `Test Case ID`. Differences in value only: `Main Test Scenario` holds the source-separation label below; `Test Case ID` holds the Recommendation ID with a `REC-` prefix (`REC-001`, `REC-UCAL-003`); `Test Type` may also be Security, Concurrency, Regression or UI; `Priority` is suggested from risk and business impact; `Requirement Traceability` names the related requirement, risk, gap, dependency, workflow, entity, or source context; `Status` is `Not Executed` unless actual execution evidence is provided, `N/A` with an `N/A Reason` only in an update (Ref 12).
-- The five recommendation-specific fields go in a companion tab named exactly `Additional Edge Cases Rationale`, keyed by `Recommendation ID` so each row maps to exactly one additional edge case: `Source Status` (`Not Explicitly Defined in Source`), `Reason for Recommendation` (why the test adds meaningful QA value), `Potential Risk` (business, functional, technical, security, data, or operational impact if not tested), `Risk Level` (where determinable), and `Quality Characteristic` — the ISO/IEC 25010 product quality characteristic the case tests (ISTQB CTFL v4.0.1 §2.2.1): `Functional Suitability`, `Performance Efficiency`, `Compatibility`, `Usability`, `Reliability`, `Security`, `Maintainability` or `Portability` (the ISO/IEC 25010:2023 names `Interaction Capability`, `Flexibility` and `Safety` are accepted too). It classifies the case; it never adds a threshold or target the source does not give (Ref 02).
+- The five recommendation-specific fields go in a companion tab named exactly `Additional Edge Cases Rationale`, keyed by `Recommendation ID` so each row maps to exactly one additional edge case: `Source Status` (`Implicit expectation` or `Business decision`, §21.4.1), `Reason for Recommendation` (why the test adds meaningful QA value), `Potential Risk` (business, functional, technical, security, data, or operational impact if not tested), `Risk Level` (where determinable), and `Quality Characteristic` — the ISO/IEC 25010 product quality characteristic the case tests (ISTQB CTFL v4.0.1 §2.2.1): `Functional Suitability`, `Performance Efficiency`, `Compatibility`, `Usability`, `Reliability`, `Security`, `Maintainability` or `Portability` (the ISO/IEC 25010:2023 names `Interaction Capability`, `Flexibility` and `Safety` are accepted too). It classifies the case; it never adds a threshold or target the source does not give (Ref 02).
 
 `Source Status` does not replace the source-separation label. That label — `Additional Edge Case — Not Explicitly Defined in Source` — stays in the `Main Test Scenario` field of the `Additional Edge Cases` tab, as required by `SKILL.md`, `references/04-tc-format-and-quality.md`, and the Condition Decision Matrix in `references/09-decisions-and-reconciliation.md` Section 1.1.
 
@@ -234,11 +234,18 @@ Do not use a separate high-level `Additional Edge Case` description field. Where
 
 ### Additional Edge Case Quality Rules
 
-Additional Edge Cases follow the same quality standards as `Detailed Test Cases` (Ref 04) and must contain enough execution detail for a QA Engineer to execute them independently; being a recommendation does not justify a high-level test idea. If the expected behavior is not documented in the source, do not invent a confirmed system behavior; state:
-
-`The expected behavior requires confirmation from the Business/Product Owner or relevant stakeholder.`
+Additional Edge Cases follow the same quality standards as `Detailed Test Cases` (Ref 04) and must contain enough execution detail for a QA Engineer to execute them independently; being a recommendation does not justify a high-level test idea. Its expected result follows its `Source Status` (§21.4.1).
 
 An Additional Edge Case must never be presented as a documented requirement, confirmed business rule, approved acceptance criterion, or confirmed system behavior.
+
+### 21.4.1 Implicit Expectation or Business Decision (owner decision, 2026-12-08)
+
+Testing is verification against the specified requirements and validation against the users' needs (ISTQB CTFL v4.0.1 §1.1; principle 7, absence-of-defects fallacy). Each Additional Edge Case is one of two:
+
+- **`Implicit expectation`** — only one outcome is acceptable to any user, though the source does not state it: no duplicate record from a double submit, no data lost or silently half-saved, a dangerous file refused, a stale or concurrent change not overwriting another user's work. Behavior that follows from a documented rule through the path the source describes (a check-out lock refusing another user's save on the screen, a denied permission refused) is not an edge case at all: it is DERIVED (Ref 09) and a Detailed Test Case that covers its requirement. The same rule reached another way the source does not describe — a direct link, a replayed request (Ref 03 Attempt without the screen) — stays an Additional Edge Case, an Implicit expectation. The Expected Result states that outcome plainly, without the confirmation sentence; a different result is a defect. It never adds a number, limit, message text or format the source does not give: "refused" is an implicit expectation, "refused with the message X" is not unless X is documented.
+- **`Business decision`** — more than one outcome is reasonable, or the outcome needs a value the source does not give (a size limit, whether spaces-only counts as empty, whether Back asks to discard changes). The Expected Result names the outcome to observe and ends with: `The expected behavior requires confirmation from the Business/Product Owner or relevant stakeholder.`
+
+When in doubt, it is a Business decision. Neither kind covers an RTM row (§13).
 
 ---
 
@@ -250,7 +257,7 @@ Base each recommendation on an identifiable factor (failure point, high-risk wor
 
 ## 21.6 No Requirement Invention
 
-Do not invent requirements, business rules, validations, expected behavior, workflows, permissions, calculations, or acceptance criteria. Where a recommendation needs undefined behavior, use the confirmation sentence of §21.4 and wording such as:
+Do not invent requirements, business rules, validations, expected behavior, workflows, permissions, calculations, or acceptance criteria. Where a recommendation needs undefined behavior, it is a Business decision (§21.4.1): use the confirmation sentence and wording such as:
 
 - `Recommended validation — Expected behavior not explicitly defined in source`
 - `Suggested negative scenario — Requires business confirmation`
@@ -267,7 +274,7 @@ Additional edge cases may reference a related requirement or functional area for
 
 ## 21.8 Final Recommendation Rule
 
-Additional edge cases are QA recommendations, not documented requirements: they never modify or reinterpret documented requirements, add acceptance criteria, or assume an undefined expected result. The final Additional Edge Cases output must contain only incremental QA coverage that is not already adequately represented in the `Detailed Test Cases` output; a recommendation is not included merely because the RA or a source document mentions the behavior. Always report the result of the mandatory recommendation review (§21).
+Additional edge cases are QA recommendations, not documented requirements: they never modify or reinterpret documented requirements, add acceptance criteria, or assume an undefined expected result (an Implicit expectation states the one outcome every user needs, §21.4.1). The final Additional Edge Cases output must contain only incremental QA coverage that is not already adequately represented in the `Detailed Test Cases` output; a recommendation is not included merely because the RA or a source document mentions the behavior. Always report the result of the mandatory recommendation review (§21).
 
 ## 21.9 Exploratory Charters (ISTQB CTFL v4.0.1 §4.4.2)
 

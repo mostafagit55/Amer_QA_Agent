@@ -90,7 +90,7 @@ def main():
         data["recommended"] = rows_of(wb[rec])
     if rat:
         data["rationale"] = [{k: v for k, v in r.items()
-                              if not (k == "Source Status" and v == "Not Explicitly Defined in Source")}
+                              if not (k == "Source Status" and v == "Not Explicitly Defined in Source")}   # before 2026-12-08
                              for r in rows_of(wb[rat])]
     if CHARTER_TAB in wb.sheetnames:
         data["charters"] = rows_of(wb[CHARTER_TAB])

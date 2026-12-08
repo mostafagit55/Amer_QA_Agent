@@ -22,7 +22,7 @@ starts only when the user says so.
    | Skill | Changelog | Version | Fingerprint |
    |---|---|---|---|
    | `qa-requirements-analysis` | `CHANGELOG.md` | v6.9.6 | `4722fd2abecd` |
-   | `business-requirements-test-cases-generator` | `V6-CHANGELOG.md` | v6 (2026-12-01, publishing) | `ab85c6ff7d47` |
+   | `business-requirements-test-cases-generator` | `V6-CHANGELOG.md` | v6 (2026-12-01, publishing) | `c382f1b6d640` |
 
    A missing skill or a different fingerprint means the bundled copy is incomplete:
    say what you found and stop. (The table is updated with each QA Agent release;

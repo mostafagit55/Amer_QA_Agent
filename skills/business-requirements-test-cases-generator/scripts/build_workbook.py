@@ -17,8 +17,8 @@ tests.json (any key may be absent except test_cases):
   test_cases   [ {the 14 fields of Ref 04 Section 10} ]           -> Detailed Test Cases
   recommended  [ {the same 14 fields} ]                            -> Additional Edge Cases
   rationale    [ {Recommendation ID, Reason for Recommendation,    -> Additional Edge Cases Rationale
-                  Potential Risk, Risk Level, Quality Characteristic,  (Source Status defaults to
-                  ...} ]                                               'Not Explicitly Defined in Source')
+                  Potential Risk, Risk Level, Quality Characteristic,  (Source Status: 'Implicit expectation'
+                  ...} ]                                               or 'Business decision' - the default)
   charters     [ {Charter ID, Module, Charter, Requirement         -> Exploratory Charters (Ref 05 §21.9)
                   Traceability, Priority, Timebox (min), Status} ]
   rtm          [ {Requirement ID, Requirement Type,                -> RTM
@@ -64,6 +64,7 @@ CHARTER_CORE = ["Charter ID", "Module", "Charter", "Requirement Traceability", "
 REC_TAB, RAT_TAB, CHARTER_TAB = "Additional Edge Cases", "Additional Edge Cases Rationale", "Exploratory Charters"
 OLD_REC_TAB = "Recommended Tests"            # the name before 2026-12-07; still read from a previous workbook
 REC_LABEL = "Additional Edge Case — Not Explicitly Defined in Source"
+SOURCE_STATUS = ("Implicit expectation", "Business decision")   # Ref 05 §21.4.1
 STEP_NO = re.compile(r"^\s*\d+[.)]\s*")
 
 HEAD_FONT = Font(name="Arial", size=10, bold=True, color="FFFFFF")
@@ -633,7 +634,14 @@ def main():
     write_tab(wb, "Detailed Test Cases", tc_cols, tcs, WIDTH)
     if recs:
         write_tab(wb, REC_TAB, tc_cols, recs, WIDTH)
-        rat = [dict({"Source Status": "Not Explicitly Defined in Source"}, **r) for r in data.get("rationale") or []]
+        # Ref 05 §21.4.1: a rationale without its kind (or an earlier workbook's 'Not Explicitly Defined in Source')
+        # is a Business decision - the kind that asks the BA before a defect is filed
+        odd = [f"{r.get('Recommendation ID')}: {r.get('Source Status')!r}" for r in data.get("rationale") or []
+               if str(r.get("Source Status") or "").strip() not in SOURCE_STATUS + ("", "Not Explicitly Defined in Source")]
+        if odd:
+            sys.exit(f"ERROR: Source Status must be {' or '.join(SOURCE_STATUS)} (Ref 05 §21.4.1): {odd[:10]}")
+        rat = [dict(r, **{"Source Status": r.get("Source Status") if str(r.get("Source Status") or "").strip()
+                          in SOURCE_STATUS else "Business decision"}) for r in data.get("rationale") or []]
         write_tab(wb, RAT_TAB, columns(rat, RAT_CORE), rat, {"Reason for Recommendation": 50, "Potential Risk": 40})
     charters = data.get("charters") or []
     if charters:   # exploratory testing for behavior no test can state an expected result for (Ref 05 §21.9)

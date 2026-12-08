@@ -54,9 +54,15 @@ def load(path):
             sys.exit(f"ERROR: {path} has no 'Detailed Test Cases' tab - not a test-case workbook")
         tests = rows_of(wb["Detailed Test Cases"])
         tests += next((rows_of(wb[t]) for t in ("Additional Edge Cases", "Recommended Tests") if t in wb.sheetnames), [])
+        rationale = next((rows_of(wb[t]) for t in ("Additional Edge Cases Rationale", "Recommended Tests Rationale")
+                          if t in wb.sheetnames), [])
     else:
         data = json.loads(path.read_text(encoding="utf-8"))
         tests = list(data.get("test_cases") or []) + list(data.get("recommended") or [])
+        rationale = list(data.get("rationale") or [])
+    kinds = {str(r.get("Recommendation ID") or "").strip(): str(r.get("Source Status") or "").strip() for r in rationale}
+    for t in tests:   # Ref 05 §21.4.1: only a Business decision asks the BA before a defect is filed
+        t["_implicit"] = kinds.get(str(t.get("Test Case ID") or "").strip()) == "Implicit expectation"
     for t in tests:
         t["Test Steps"] = step_list(t.get("Test Steps"))
     return tests
@@ -185,8 +191,9 @@ def spec_md(t, target):
     out.append(f"Type: {t.get('Test Type', '')} | Priority: {t.get('Priority', '')} | "
                f"Traces: {t.get('Requirement Traceability', '')}")
     if tid.upper().startswith("REC"):
-        out += ["", "> Additional edge case - not explicitly defined in the source: if the result differs, ask the BA "
-                    "before filing a bug."]
+        out += ["", "> Additional edge case - implicit expectation: a different result is a defect." if t.get("_implicit")
+                else "> Additional edge case - not explicitly defined in the source: if the result differs, ask the BA "
+                     "before filing a bug."]
     for title, key in (("Preconditions", "Preconditions"), ("Test data", "Test Data")):
         if str(t.get(key) or "").strip():
             out += ["", f"## {title}", str(t[key]).strip()]
@@ -213,8 +220,9 @@ def azure_case(t):
     exp, chk, notes, any_expect = per_step(t)
     st = [{"type": "action", "text": f"Priority: {t.get('Priority', '')} | Traces: {t.get('Requirement Traceability', '')}"}]
     if tid.upper().startswith("REC"):
-        st.append({"type": "action", "text": "Additional edge case - not explicitly defined in the source: if the result "
-                                             "differs, ask the BA before filing a bug."})
+        st.append({"type": "action", "text": "Additional edge case - implicit expectation: a different result is a defect."
+                   if t.get("_implicit") else "Additional edge case - not explicitly defined in the source: if the result "
+                                              "differs, ask the BA before filing a bug."})
     for label, key in (("Precondition", "Preconditions"), ("Test data", "Test Data")):
         if str(t.get(key) or "").strip():
             st.append({"type": "action", "text": f"{label}: {' '.join(str(t[key]).split())}"})

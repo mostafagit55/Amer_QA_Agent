@@ -714,3 +714,15 @@ attempt-without-the-screen tests are unchanged.
   A system-generated unique value is duplicated through the inputs that build it
   (GAP when the source does not define how).
 - Spaces only stays an Additional Edge Case unless the source defines it.
+
+**Implicit expectation or Business decision (owner decision 2026-12-08)**
+- Each Additional Edge Case is an `Implicit expectation` (one outcome every user
+  needs: stated plainly, a different result is a defect) or a `Business
+  decision` (several reasonable outcomes or an undocumented value: ends with the
+  BA confirmation sentence). In `Source Status`; when in doubt, Business decision
+  (also the default, and the reading of earlier workbooks). ISTQB CTFL v4.0.1
+  §1.1 validation, principle 7 (Ref 05 §21.4.1). A consequence of a documented
+  rule is DERIVED and stays a Detailed Test Case.
+- Validator: the kind is one of the two; the confirmation sentence is on every
+  Business decision and on no Implicit expectation. to_agentex.py: only a
+  Business decision tells the tester to ask the BA before filing a bug.

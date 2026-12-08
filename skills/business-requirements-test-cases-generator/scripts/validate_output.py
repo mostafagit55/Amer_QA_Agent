@@ -50,6 +50,8 @@ def find_rationale(wb):
 RATIONALE_FIELDS = ["Source Status", "Reason for Recommendation", "Potential Risk", "Risk Level"]
 PC_VOCAB = {"P1 (smoke)", "P2 (regression)", "P3 (nice-to-have)", "N/A"}
 REC_LABEL = "Additional Edge Case — Not Explicitly Defined in Source"
+SOURCE_STATUS = {"Implicit expectation", "Business decision"}   # Ref 05 §21.4.1
+CONFIRM = re.compile(r"requires confirmation from the Business", re.I)
 # Ref 05 §13: the RTM Requirement Type vocabulary, and the ID shapes a few of its values go with.
 RTM_TYPES = {"User Story", "Use Case", "Acceptance Criteria", "Business Rule", "Data Requirement",
              "Relationship Requirement", "Dependency", "Workflow State", "E2E Flow", "Finding"}
@@ -352,6 +354,17 @@ def main(path, ra_path=None, no_ra=False, source_ids=None, update=False, out_of_
             chk(sorted(rec_ids - keyed), "every additional edge case has a rationale row")
             chk(sorted(k for k in keyed - rec_ids if k),
                 "every rationale row maps to an existing additional edge case")
+            if "Source Status" in header:   # Ref 05 §21.4.1: the kind decides the Expected Result
+                si = header.index("Source Status")
+                kind = {str(r[0]).strip(): str(r[si] or "").strip()
+                        for r in ws.iter_rows(min_row=2, values_only=True) if r and r[0]}
+                chk([f"{k}: {v!r}" for k, v in kind.items() if v not in SOURCE_STATUS],
+                    f"{RATIONALE_TAB}: Source Status is Implicit expectation or Business decision")
+                er = {str(r[2]).strip(): str(r[9] or "") for r in rec_rows}
+                chk([k for k, v in kind.items() if v == "Business decision" and k in er and not CONFIRM.search(er[k])],
+                    "a Business decision edge case carries the BA confirmation sentence")
+                chk([k for k, v in kind.items() if v == "Implicit expectation" and k in er and CONFIRM.search(er[k])],
+                    "an Implicit expectation edge case states its outcome without the BA confirmation sentence")
             if "Quality Characteristic" in header:   # Ref 05 §21.4: ISO/IEC 25010, one per row
                 qi = header.index("Quality Characteristic")
                 rows = [r for r in ws.iter_rows(min_row=2, values_only=True) if r and r[0]]
