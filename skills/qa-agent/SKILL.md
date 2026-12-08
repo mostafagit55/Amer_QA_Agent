@@ -49,6 +49,9 @@ starts only when the user says so.
    fingerprint (the same 12-character SHA-1 as above); the skills read it where it is.
    Text pasted in chat has no file: write it once to the run folder as
    `pasted <timestamp>.md` (never overwritten) and record that.
+5. **Project knowledge.** The project's `project-knowledge/` folder (overview and
+   decisions, `references/project-knowledge.md`) is read before every phase and
+   kept current after it.
 
 ## 2. Running a phase
 
@@ -64,7 +67,8 @@ starts only when the user says so.
    Wherever the skill writes to its outputs or working folder (`<outputs>`, `<out>`,
    its checkpoint zip), that is the phase's `work/`, never `ra/` or `td/` themselves.
    Pasted text is passed as the source file `pasted <timestamp>.md`.
-   Copy the phase's deliverables up to the phase folder (`ra/`, `td/`) as a new
+   Apply known decisions to its open findings (`references/project-knowledge.md` §3),
+   then copy the phase's deliverables up to the phase folder (`ra/`, `td/`) as a new
    version (`references/phases.md` §4); `qa-run.md` and the next phase use those copies.
    A file in `ra/` or `td/` is never overwritten.
 3. The skill's own checks and validators are the quality gate; quote their result
@@ -84,6 +88,7 @@ Update `qa-run.md`, then reply briefly in the user's language:
   context - suggested for a large source); after the last enabled phase, say the
   run is complete and that BA answers can still be applied the same way;
 - the user may first answer the BA questions; the skills' BA-answer flows then
-  update the phase before going on.
+  update the phase before going on;
+- project knowledge: decisions used, added and archived, and overview lines proposed.
 
 Never start the next phase in the same turn.

@@ -1,123 +1,233 @@
 # QA Agent
 
-The **QA Agent** runs QA work in phases and stops after each phase until you tell it to continue:
+**Turn a BRD or a set of user stories into a requirement analysis and ready-to-run test cases — in Claude Code, one phase at a time.**
 
-1. **RA (Requirement Analysis)**: analyzes the BRD or user stories and produces an RA workbook, an Analysis Package and questions for the BA.
-2. **TD (Test Design)**: designs test cases from the source or from the RA and produces a test-case workbook with the RTM.
+| Phase | What you give it | What you get |
+|---|---|---|
+| **1. Requirement Analysis (RA)** | a BRD, user stories, an SRS, wireframes | an Excel analysis workbook, a JSON Analysis Package, and the questions for your BA |
+| **2. Test Design (TD)** | the same source, or the RA from phase 1 | an Excel test-case workbook with traceability (RTM) |
 
-It carries complete copies of both skills (`skills\`), so it needs neither claude.ai nor uploaded skills. The QA Agent itself is the skill `skills\qa-agent\`; the two QA skills sit next to it.
-
----
-
-## 1. Requirements
-
-- **Claude Code**, signed in (any account).
-- **Python 3.8+** with `openpyxl`:
-  ```
-  python -m pip install openpyxl
-  ```
-- For **PDF** sources: `python -m pip install pymupdf` (or have `pdftotext` installed).
-- For **API specs in YAML**: `python -m pip install pyyaml`.
+The agent **stops after every phase** so you can review, answer the BA questions, or carry on. Everything it needs is inside this plugin: no uploads, no claude.ai skills.
 
 ---
 
-## 2. Installation
+## Contents
 
-Install it from GitHub (C), or copy the whole `qa-agent` folder (the one that contains `.claude-plugin\` and `skills\`) to one of these places (A or B):
+1. [Quick start](#1-quick-start)
+2. [What to ask for](#2-what-to-ask-for)
+3. [A run step by step](#3-a-run-step-by-step)
+4. [What you get](#4-what-you-get)
+5. [Project knowledge](#5-project-knowledge)
+6. [Installation options](#6-installation-options)
+7. [Updating](#7-updating)
+8. [Troubleshooting](#8-troubleshooting)
 
-### A. For every project on this machine
-```
-C:\Users\<user name>\.claude\skills\qa-agent\
-```
-(`.claude` is a hidden folder: type the path into the File Explorer address bar.)
+---
 
-### B. For one project only
-```
-<project folder>\.claude\skills\qa-agent\
-```
-- Open Claude Code / VS Code on the **project folder itself** (the one that contains `.claude`), not a subfolder.
-- The first time, Claude Code asks you to **trust the folder** - accept it, or the plugin does not load.
-- If the QA Agent is also installed for every project (A), **the user-level copy is the one that loads**. To use the project copy, do not keep both.
-- If the project is in Git, commit the folder: anyone who opens the project and trusts it gets the QA Agent.
+## 1. Quick start
 
-### C. From GitHub (marketplace)
-The plugin folder is also a marketplace: `.claude-plugin\marketplace.json` lists the plugin itself (`"source": "./"`). The repository holds the **contents** of the `qa-agent` folder at its root. In Claude Code:
+**1. Install Python and one library** (once per machine)
 ```
-/plugin marketplace add <owner>/<repo>
+python -m pip install openpyxl
+```
+
+**2. Install the QA Agent** (in Claude Code)
+```
+/plugin marketplace add mostafagit55/Amer_QA_Agent
 /plugin install qa-agent@qa-agent-marketplace
 ```
-or, from a terminal: `claude plugin marketplace add <owner>/<repo>` and `claude plugin install qa-agent@qa-agent-marketplace`. For a private repository, Git on that machine must already hold a stored credential for it (on GitHub: `gh auth login`, then `gh auth setup-git`). Updates: `/plugin marketplace update qa-agent-marketplace` in a session, or `claude plugin update qa-agent@qa-agent-marketplace` in a terminal; a new copy arrives only when `version` in `.claude-plugin\plugin.json` is raised, which happens with each release.
 
-### Check that it loaded
-Start a **new conversation** (plugins load when a conversation starts), or run this from a terminal in the project folder:
+**3. Open your project folder in Claude Code, start a new conversation, and ask:**
 ```
-claude plugin list
+Use the QA agent: Full QA for UC001 from BRD\Orders.docx
 ```
-You should see: `qa-agent@skills-dir` ... `Status: ✔ loaded` (A or B), or `qa-agent@qa-agent-marketplace` ... `Status: ✔ enabled` (C).
+
+That's it. The agent analyses the requirements, stops, and tells you what to do next.
 
 ---
 
-## 3. Usage
+## 2. What to ask for
 
-Open the project folder, start a new conversation, and write your request with the path of the source file:
+Always give the path of the source file.
 
 | You want | Write |
 |---|---|
-| Analysis + test cases | `Use the QA agent: Full QA for UC001 from BRD\file.docx` |
+| Analysis **and** test cases | `Use the QA agent: Full QA for UC001 from BRD\file.docx` |
 | Analysis only | `Use the QA agent: requirement analysis of BRD\file.docx` |
-| Test cases only (no RA) | `Use the QA agent: test cases for UC002 from BRD\file.docx` |
-| Test cases on an existing RA | `Use the QA agent: test cases from <RA workbook>.xlsx and <Analysis Package>.json` |
+| Test cases only | `Use the QA agent: test cases for UC002 from BRD\file.docx` |
+| Test cases from an existing RA | `Use the QA agent: test cases from <RA workbook>.xlsx and <Analysis Package>.json` |
+| Carry on a run | `continue` — or, in a new conversation: `qa-agent: continue qa-runs\<project>-<date>` |
 
-Or type `/qa-agent:qa-agent` followed by your request.
+You can also type `/qa-agent:qa-agent` followed by your request.
 
-### What happens
-1. It checks that its bundled skill copies are intact.
-2. It creates a run folder inside the project: `qa-runs\<project>-<date>\` (or the folder you name).
-3. It runs the first phase, then **stops** and shows: the files, the validator result and the top questions for the BA.
-4. You choose:
-   - `continue` runs the next phase in the same conversation.
-   - Or, in a **new conversation** (better for large sources):
-     `qa-agent: continue qa-runs\<project>-<date>`
-   - Or answer the BA questions first: fill the **BA Answer** column in the workbook, return it and say `continue`.
+**Sources it reads:** Word, PDF (including Arabic), Markdown, text pasted in the chat, and OpenAPI / Swagger files.
 
-### Output
+---
+
+## 3. A run step by step
+
+```
+ You ask ──► RA phase ──► STOP ──► "continue" ──► TD phase ──► STOP ──► done
+                           │                                   │
+                           └── answer the BA questions ────────┘   (optional, any time)
+```
+
+1. **Checks.** The agent checks its built-in skills are complete.
+2. **Run folder.** It creates `qa-runs\<project>-<date>\` inside your project (or uses the folder you name).
+3. **Phase.** It runs the phase and checks its own output with the skill's validator.
+4. **Stop.** It shows you the files, the validator result, the counts and the top questions for the BA.
+5. **You choose:**
+   - say **`continue`** to run the next phase;
+   - or **answer the BA questions** first: type the answers in the **BA Answer** column of the workbook, save it, and tell the agent where it is;
+   - or stop here and come back later — even in a new conversation (`qa-agent: continue <run folder>`). A new conversation is a good idea for large documents.
+
+**When the BRD changes:** save the new version under a new name (for example `BRD v1.3.docx`) and ask the agent to analyse the new version. It compares it with the old one and updates the analysis and the tests, marking what changed.
+
+---
+
+## 4. What you get
+
+### The run folder
 ```
 qa-runs\<project>-<date>\
 ├── ra\
 │   ├── <project> - Requirement Analysis v1 2026-12-07_14-30-12.xlsx
 │   ├── <project> - Analysis Package v1 2026-12-07_14-30-12.json
-│   ├── <project> - Requirement Analysis v1 - BA answers.xlsx    (the returned workbook)
+│   ├── <project> - Requirement Analysis v1 - BA answers.xlsx    ← the workbook the BA answered
 │   ├── <project> - Requirement Analysis v2 2026-12-09_10-15-03.xlsx
 │   ├── <project> - Analysis Package v2 2026-12-09_10-15-03.json
-│   └── work\  working files of the latest version
-├── td\        test-case workbook v1, v2 ... (+ work\)
-└── qa-run.md  sources, status of each phase, every version and why it was made
+│   └── work\     working files (you don't need to open them)
+├── td\
+│   ├── <project> - Test Cases v1 ….xlsx
+│   └── work\
+└── qa-run.md     the run's status: sources, phases, every version and why it was made
 ```
-- **Sources are not copied.** `qa-run.md` records each source file's path and fingerprint. If a source file changes, the QA Agent notices on `continue` and asks whether to analyze the new version. Keep a new version of a BRD under a new name (`BRD v1.3.docx`) so the old text stays available for comparison.
-- **Nothing is overwritten.** Each update (BA answers, a new source version, an added scope, a correction you ask for) adds a new version beside the old ones; the highest `v` is the latest.
+
+- **Nothing is ever overwritten.** Each update — BA answers, a new document version, a wider scope, a correction you ask for — adds a new version (`v2`, `v3` …) next to the old ones. The highest `v` is the latest.
+- **Your documents are not copied.** `qa-run.md` records each source's path and fingerprint. If a source changes between phases, the agent notices and asks before going on.
+
+### The RA workbook
+Requirements broken into single testable statements, business rules, roles and permissions, workflows, entities, dependencies, main test scenarios, end-to-end flows, risks — and the problems found in the requirements:
+- **Coverage Gaps** and **Ambiguities**, each with a question for the BA and an empty **BA Answer** column.
+
+### The test-case workbook
+| Tab | What it holds |
+|---|---|
+| **Detailed Test Cases** | the tests the documents support, with steps, test data and expected results |
+| **Additional Edge Cases** | extra risk-based tests the documents don't define (error guessing, concurrency, double submit, session expiry …); the expected result needs BA confirmation |
+| **Exploratory Charters** | time-boxed exploration sessions for risky areas whose behaviour is not defined at all |
+| **RTM** | every requirement and the tests that cover it |
+| **Test Statistics** | counts and coverage |
+
+Test design follows the **ISTQB Foundation Level (v4.0.1)** techniques: equivalence partitioning, boundary values, decision tables, state transitions, error guessing, checklist-based and exploratory testing.
+
+> **Tip:** give the agent a short list of defects from earlier projects (one per line) and it checks the new system against it.
 
 ---
 
-## 4. Updating
+## 5. Project knowledge
 
-The version number is in `.claude-plugin\plugin.json` (`version`) - compare it between machines.
+A `project-knowledge\` folder at the root of your project lets every run start where the last one stopped:
 
-- **With the sync tool** (`tools\sync_skills.py`, in this repository):
-  ```
-  python "<qa-agent folder>\tools\sync_skills.py" --install --bump
-  ```
-  It takes the latest version of both skills - from your local skill source folders if this machine has them, otherwise from the copies Claude Code synced from your claude.ai account (`~\.claude\skills\synced\`; use `--from-synced` to force that) - checks every file is identical, updates the fingerprints, raises the version and installs the QA Agent at user level (A). **It never deletes anything** - a file that is no longer needed is reported for you to remove. On another machine signed in to the same claude.ai account, this is how the QA Agent picks up skill updates you uploaded to claude.ai.
-- **Installed by copying the folder (A or B)**: copy the new `qa-agent` folder over the old one and start a new conversation. If the old folder still has a `SKILL.md` and a `references\` folder directly inside it (from before the QA Agent moved to `skills\qa-agent\`), delete those two.
-- **Installed from GitHub (C)**: see the update commands in section 2.C.
+```
+project-knowledge\
+├── project-overview.md   modules and screens, roles, entities, terms, integrations
+└── decisions\
+    ├── general.md        decisions for the whole project
+    ├── orders.md         decisions for one module (KA-001, KA-002 …)
+    └── archive\          decisions that were replaced
+```
+
+- **Project Overview** — a one-page summary of the documents. The first run drafts it; you review it.
+- **Decisions** — what was decided *outside* the documents: BA answers, changes, additions, items moved out of scope.
+- **Answers are kept.** Every BA answer is saved as a decision with its source and date.
+- **Questions are not asked twice.** When a later run meets a question that was already answered, it closes it with the saved decision (`KA-012: …`) instead of asking the BA again.
+- **You can add decisions by hand** — from a meeting or an e-mail — in the same format.
+- **The documents stay the source of truth.** A decision that a new document version includes moves to the archive; a decision that contradicts a document becomes a question for the BA.
+
+Each decision looks like this:
+```
+## KA-012 · Order quantity limit
+Question: What is the maximum quantity per order line?
+Answer:   99. Above 99 the line is refused with "Maximum quantity is 99".
+Type:     BA answer
+Source:   BA answer to AMB-004 · US-118 · 2026-12-10
+Applies:  Add Order, Edit Order
+```
 
 ---
 
-## 5. Troubleshooting
+## 6. Installation options
+
+### Requirements
+- **Claude Code**, signed in.
+- **Python 3.8+** with `openpyxl` — `python -m pip install openpyxl`
+- PDF sources: `python -m pip install pymupdf` (or have `pdftotext` installed)
+- API specs in YAML: `python -m pip install pyyaml`
+
+### Option A — from GitHub (recommended)
+In Claude Code:
+```
+/plugin marketplace add mostafagit55/Amer_QA_Agent
+/plugin install qa-agent@qa-agent-marketplace
+```
+Or from a terminal:
+```
+claude plugin marketplace add mostafagit55/Amer_QA_Agent
+claude plugin install qa-agent@qa-agent-marketplace
+```
+
+### Option B — copy the folder, for every project on this machine
+Copy the whole `qa-agent` folder (the one with `.claude-plugin\` and `skills\` inside) to:
+```
+C:\Users\<user name>\.claude\skills\qa-agent\
+```
+`.claude` is a hidden folder: type the path in the File Explorer address bar.
+
+### Option C — copy the folder, for one project only
+Copy it to:
+```
+<project folder>\.claude\skills\qa-agent\
+```
+- Open Claude Code on that **project folder itself**, not a subfolder.
+- The first time, accept the **trust the folder** prompt — otherwise the plugin does not load.
+- If it is also installed for every project (Option B), that copy wins; keep only one.
+- Commit the folder to Git and everyone who opens the project gets the QA Agent.
+
+### Check that it loaded
+Start a **new conversation** (plugins load when a conversation starts), or run in a terminal:
+```
+claude plugin list
+```
+You should see `qa-agent@qa-agent-marketplace … ✔ enabled` (Option A) or `qa-agent@skills-dir … ✔ loaded` (Options B and C).
+
+---
+
+## 7. Updating
+
+Your version is in `.claude-plugin\plugin.json` (`version`).
+
+| Installed with | Update by |
+|---|---|
+| **Option A (GitHub)** | `/plugin marketplace update qa-agent-marketplace` in Claude Code, or `claude plugin update qa-agent@qa-agent-marketplace` in a terminal. Then start a new conversation. |
+| **Option B or C (copy)** | Copy the new `qa-agent` folder over the old one, then start a new conversation. If the old folder has a `SKILL.md` and a `references\` folder directly inside it (an older layout), delete those two. |
+
+**For maintainers — the sync tool.** `tools\sync_skills.py` (in this repository) copies the latest versions of both skills into the plugin, checks every file, updates the fingerprints, raises the version and installs it for every project on this machine:
+```
+python "<qa-agent folder>\tools\sync_skills.py" --install --bump
+```
+It takes the skills from your local skill source folders when this machine has them, otherwise from the copies Claude Code synced from your claude.ai account (`--from-synced` forces that). It never deletes anything; files no longer needed are listed for you to remove.
+
+---
+
+## 8. Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| The QA Agent does not appear | Start a new conversation. Check the folder is in the right place and contains `.claude-plugin\plugin.json`. For a project install: open the project folder itself and accept the trust prompt. |
-| `claude plugin list` does not show it, and there is no error | Company-managed settings may block this kind of plugin - ask your IT team. |
-| It says the claude.ai copy differs | Your claude.ai account holds a different version of a skill: run the sync tool (section 4), or continue with the bundled copy. |
-| It says a fingerprint differs and stops | The bundled copy is incomplete or was edited by hand: run the sync tool or install the QA Agent again (section 4). |
+| The QA Agent does not appear | Start a new conversation. Check the folder location and that it contains `.claude-plugin\plugin.json`. For a project install, open the project folder itself and accept the trust prompt. |
+| `claude plugin list` does not show it, and there is no error | Company-managed settings may block plugins — ask your IT team. |
+| "The claude.ai copy of a skill differs" | Your claude.ai account holds another version of a skill. Update the QA Agent (section 7), or continue with the built-in copy. |
+| "A fingerprint differs" and it stops | The built-in copy is incomplete or was edited by hand. Install the QA Agent again (section 7). |
+| "The source changed" | A source file changed since the last phase. Choose whether to analyse the new version or stop. |
 | Python / openpyxl error | `python -m pip install openpyxl` |
+| A PDF cannot be read | `python -m pip install pymupdf` |

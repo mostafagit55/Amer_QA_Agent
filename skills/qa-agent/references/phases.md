@@ -37,6 +37,7 @@ into agentex specs, then `agentex:test-execution` runs them; Bug report -
 # QA run: <project> - <scope>
 Request: <the user's words>
 Sources: BRD\<file>.docx (sha1 <first 12>)   (pasted text: pasted <timestamp>.md)
+Knowledge: project-knowledge/project-overview.md (sha1 …), decisions/general.md (sha1 …), decisions/<module>.md (sha1 …)
 Skills: qa-requirements-analysis 4722fd2abecd · generator 761900a6cece
 | Phase | Status | Artifacts | Validator |
 | RA | done 2026-12-01 | v1 | {"errors": 0 ...} |
@@ -65,7 +66,8 @@ the phase folder; nothing there is ever overwritten.
 - **Reasons.** A new version comes from: BA answers, a new version of a source, an
   extended scope (a module or story added), or a correction the user asks for. Two
   reasons that arrive together are two versions, each with its own row: a new source
-  version first, then BA answers.
+  version first, then BA answers. Known decisions applied in the same run are part of that run's
+  version, not a reason of their own (`references/project-knowledge.md` §3).
 - **Input.** Record what brought the version: a source by path and fingerprint (not
   copied); a workbook returned with BA answers is saved beside the version it
   answers as `<its name without the version suffix> v<N> - BA answers.xlsx` (that

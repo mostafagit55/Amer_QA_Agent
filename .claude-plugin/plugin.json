@@ -1,7 +1,7 @@
 {
   "name": "qa-agent",
   "description": "QA Agent: runs requirement analysis then test design phase by phase, with the bundled qa-requirements-analysis and business-requirements-test-cases-generator skills.",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "author": {
     "name": "Amer_QA_ Agent"
   }
