@@ -36,7 +36,7 @@ Then: stop the affected operation, identify and re-consult the authoritative ref
 
 ## 6. Batch-Level Ledger Tracking
 
-Batch tracking lives in the **Generation phase's working artifact**, not as ledger rows or columns (Ref 07 §33.3, §33.4 rule 4). When a step runs in batches (e.g. Step 8: Module A, Module B, Module C, Cross-Module / E2E), each batch entry captures where applicable: scope, requirements, Main Test Scenarios, Coverage Obligations, Test Cases, Recommended Tests, traceability status, validation status, evidence, unresolved items, batch status.
+Batch tracking lives in the **Generation phase's working artifact**, not as ledger rows or columns (Ref 07 §33.3, §33.4 rule 4). When a step runs in batches (e.g. Step 8: Module A, Module B, Module C, Cross-Module / E2E), each batch entry captures where applicable: scope, requirements, Main Test Scenarios, Coverage Obligations, Test Cases, Additional Edge Cases, traceability status, validation status, evidence, unresolved items, batch status.
 
 A parent step MUST NOT be marked complete merely because one or more batches completed; it, and the `Generation` phase (§33.4 rule 1), is complete only after every required batch is reconciled and the step-level completion criteria are met.
 
@@ -84,7 +84,7 @@ The actual artifact contains what the process claims; do not rely on generation 
 
 ## 9. Output Artifact Reconciliation
 
-Compare the Output Contract with the actual artifact. `scripts/validate_output.py` covers the mechanical workbook checks (Ref 07 §33.12); additionally confirm the integration behavior (no unexpected replacement of an existing workbook), workbook name, that every tab and artifact the contract requires exists under its exact name with its required columns (the validator checks test-case tab columns and the always-required and conditional tabs; check the rest, e.g. RTM Coverage Note / Readiness (RA)), tab order where specified, Recommended Tests where applicable, required statistics/summaries, coverage and prioritization outputs where required, and the workbook quality requirements. A workbook that does not reconcile with the contract is not delivered as complete.
+Compare the Output Contract with the actual artifact. `scripts/validate_output.py` covers the mechanical workbook checks (Ref 07 §33.12); additionally confirm the integration behavior (no unexpected replacement of an existing workbook), workbook name, that every tab and artifact the contract requires exists under its exact name with its required columns (the validator checks test-case tab columns and the always-required and conditional tabs; check the rest, e.g. RTM Coverage Note / Readiness (RA)), tab order where specified, Additional Edge Cases where applicable, required statistics/summaries, coverage and prioritization outputs where required, and the workbook quality requirements. A workbook that does not reconcile with the contract is not delivered as complete.
 
 ---
 
@@ -128,4 +128,4 @@ Before delivery, be able to state (and summarize where the output permits): step
 
 ## 15. V4 Compatibility Rule
 
-This reference changes no definition, terminology, technique, coverage model, Recommended Tests, RA, dependency, duplicate, quality, Excel, or final QA rule of the other references. Where it wraps an existing rule, the existing rule remains authoritative: it controls **how reliably** the skill is executed, not **what** it must produce.
+This reference changes no definition, terminology, technique, coverage model, Additional Edge Cases, RA, dependency, duplicate, quality, Excel, or final QA rule of the other references. Where it wraps an existing rule, the existing rule remains authoritative: it controls **how reliably** the skill is executed, not **what** it must produce.

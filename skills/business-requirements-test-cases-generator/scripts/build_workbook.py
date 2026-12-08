@@ -15,15 +15,17 @@ not passed.
 
 tests.json (any key may be absent except test_cases):
   test_cases   [ {the 14 fields of Ref 04 Section 10} ]           -> Detailed Test Cases
-  recommended  [ {the same 14 fields} ]                            -> Recommended Tests
-  rationale    [ {Recommendation ID, Reason for Recommendation,    -> Recommended Tests Rationale
-                  Potential Risk, Risk Level, ...} ]                  (Source Status defaults to
-                                                                       'Not Explicitly Defined in Source')
+  recommended  [ {the same 14 fields} ]                            -> Additional Edge Cases
+  rationale    [ {Recommendation ID, Reason for Recommendation,    -> Additional Edge Cases Rationale
+                  Potential Risk, Risk Level, Quality Characteristic,  (Source Status defaults to
+                  ...} ]                                               'Not Explicitly Defined in Source')
+  charters     [ {Charter ID, Module, Charter, Requirement         -> Exploratory Charters (Ref 05 §21.9)
+                  Traceability, Priority, Timebox (min), Status} ]
   rtm          [ {Requirement ID, Requirement Type,                -> RTM
                   Requirement Description, Coverage Status?, ...} ]
                Test Case IDs is filled from the test cases' Requirement Traceability when
                left out (recommendations included); Coverage Status defaults to Covered when
-               a Detailed Test Case is in that list, else Not Covered - a Recommended Test
+               a Detailed Test Case is in that list, else Not Covered - an Additional Edge Case
                never covers (Ref 05 §13). Write Partially Covered yourself where it applies.
   tabs         { "Tab name": [ {column: value, ...} ], ... }      -> one tab each, in order
                (Main Test Scenarios, E2E Scenarios, Coverage Gaps, Ambiguities, ...)
@@ -56,8 +58,12 @@ WIDTH = {"Module": 20, "Main Test Scenario": 28, "Test Case ID": 14, "Test Case 
          "Priority": 9, "Preconditions": 36, "Test Data": 32, "Test Steps": 55, "Expected Result": 50,
          "Requirement Traceability": 24, "Priority Candidate": 16, "Automation Candidate": 14, "Status": 13}
 RTM_CORE = ["Requirement ID", "Requirement Type", "Requirement Description", "Test Case IDs", "Coverage Status"]
-RAT_CORE = ["Recommendation ID", "Source Status", "Reason for Recommendation", "Potential Risk", "Risk Level"]
-REC_LABEL = "Recommended Test — Not Explicitly Defined in Source"
+RAT_CORE = ["Recommendation ID", "Source Status", "Reason for Recommendation", "Potential Risk", "Risk Level",
+            "Quality Characteristic"]
+CHARTER_CORE = ["Charter ID", "Module", "Charter", "Requirement Traceability", "Priority", "Timebox (min)", "Status"]
+REC_TAB, RAT_TAB, CHARTER_TAB = "Additional Edge Cases", "Additional Edge Cases Rationale", "Exploratory Charters"
+OLD_REC_TAB = "Recommended Tests"            # the name before 2026-12-07; still read from a previous workbook
+REC_LABEL = "Additional Edge Case — Not Explicitly Defined in Source"
 STEP_NO = re.compile(r"^\s*\d+[.)]\s*")
 
 HEAD_FONT = Font(name="Arial", size=10, bold=True, color="FFFFFF")
@@ -111,15 +117,16 @@ LOGGED = ["Module", "Main Test Scenario", "Test Case Title", "Test Type", "Prior
 
 
 def previous_rows(path):
-    """{(tab, Test Case ID): row} of the previous delivery's Detailed and Recommended tabs, as shown."""
+    """{(tab, Test Case ID): row} of the previous delivery's Detailed and Additional Edge Cases tabs, as shown
+    (a workbook from before the rename has them under Recommended Tests)."""
     try:
         wb = load_workbook(path, read_only=True, data_only=True)
     except Exception as e:
         sys.exit(f"ERROR: cannot open the previous workbook {path}: {e}")
     out = {}
-    for tab in ("Detailed Test Cases", "Recommended Tests"):
-        if tab in wb.sheetnames:
-            it = wb[tab].iter_rows(values_only=True)
+    for tab, name in (("Detailed Test Cases", "Detailed Test Cases"), (REC_TAB, REC_TAB), (REC_TAB, OLD_REC_TAB)):
+        if name in wb.sheetnames:
+            it = wb[name].iter_rows(values_only=True)
             head = list(next(it, ()))
             for row in it:
                 r = dict(zip(head, row))
@@ -308,7 +315,7 @@ def check_tc(rows, tab):
 
 def build_rtm(rtm, tcs, recs=()):
     """Test Case IDs lists every live test tracing the requirement, recommendations included (Ref 05 §13), but
-    only a Detailed Test Case covers it: a Recommended Test's expected result is QA's, not the source's
+    only a Detailed Test Case covers it: an Additional Edge Case's expected result is QA's, not the source's
     (2026-11-20 - counting them showed requirements tested only by recommendations as Covered)."""
     by_req = {}
     for t in list(tcs) + list(recs):
@@ -457,9 +464,11 @@ def bucket(field, value):
     return text
 
 
-def statistics(tcs, recs, rtm=()):
+def statistics(tcs, recs, rtm=(), charters=()):
     rows = [{"Measure": "Total Test Cases", "Value": len(tcs)},
-            {"Measure": "Recommended Tests", "Value": len(recs)}]
+            {"Measure": "Additional Edge Cases", "Value": len(recs)}]
+    if charters:
+        rows.append({"Measure": "Exploratory Charters", "Value": len(charters)})
     # Ref 05 §13: requirement coverage from the RTM, one decimal. Coverage % counts Covered only; Partially Covered
     # is its own % (owner decision 2026-11-30, ISTQB). Out-of-scope source IDs are not RTM rows, so are not counted;
     # `dependency only:` rows are left out of the counts and both % and reported as their own count (2026-11-30).
@@ -614,7 +623,7 @@ def main():
         if live_on_removed:
             sys.exit("ERROR: these live tests trace a requirement the RA marks Removed (Ref 12): set the test N/A, or drop "
                      "the removed ID from its traceability:\n  " + "\n  ".join(live_on_removed[:20]))
-    log = change_log(previous_rows(args.previous), [("Detailed Test Cases", tcs), ("Recommended Tests", recs)]) \
+    log = change_log(previous_rows(args.previous), [("Detailed Test Cases", tcs), (REC_TAB, recs)]) \
         if args.previous else None
     tc_cols = FIELDS + ([NA_REASON] if args.previous else [])
     if args.previous:   # the log accumulates: earlier updates first, then this one, dated (B1)
@@ -623,9 +632,12 @@ def main():
         log = previous_log(args.previous) + [dict(zip(LOG_COLS, (today,) + x)) for x in log]
     write_tab(wb, "Detailed Test Cases", tc_cols, tcs, WIDTH)
     if recs:
-        write_tab(wb, "Recommended Tests", tc_cols, recs, WIDTH)
+        write_tab(wb, REC_TAB, tc_cols, recs, WIDTH)
         rat = [dict({"Source Status": "Not Explicitly Defined in Source"}, **r) for r in data.get("rationale") or []]
-        write_tab(wb, "Recommended Tests Rationale", columns(rat, RAT_CORE), rat)
+        write_tab(wb, RAT_TAB, columns(rat, RAT_CORE), rat, {"Reason for Recommendation": 50, "Potential Risk": 40})
+    charters = data.get("charters") or []
+    if charters:   # exploratory testing for behavior no test can state an expected result for (Ref 05 §21.9)
+        write_tab(wb, CHARTER_TAB, columns(charters, CHARTER_CORE), charters, {"Charter": 70, "Requirement Traceability": 24})
     rtm = build_rtm(data.get("rtm") or [], tcs, recs)
     for r in rtm:   # a requirement the RA marks Restored loses its "N/A: removed" note (Ref 12)
         if str(r.get("Requirement ID")) in restored_ids and re.match(r"\s*N/A\s*:", str(r.get("Coverage Note") or "")):
@@ -637,8 +649,8 @@ def main():
         src = json.loads(Path(args.source_ids).read_text(encoding="utf-8"))
         api_ops = set(src.get("api_operations") or []) if isinstance(src, dict) else set()
     scope_checks(data.get("out_of_scope") or [], tcs + recs, rtm, api_ops)
-    # A dependency only recommendations test (an integration failure, Ref 03 §9) is Not Covered: a Recommended
-    # Test never covers (Ref 05 §13). Nothing at all testing it is an UNDEFINED / BLOCKED row, not this note.
+    # A dependency only recommendations test (an integration failure, Ref 03 §9) is Not Covered: an Additional
+    # Edge Case never covers (Ref 05 §13). Nothing at all testing it is an UNDEFINED / BLOCKED row, not this note.
     rec_ids = {str(t["Test Case ID"]) for t in recs}
     listed = lambda r: [i for i in re.split(r"[,;\s]+", str(cell("Test Case IDs", r.get("Test Case IDs")))) if i not in ("", "—", "-")]
     dep = [str(r.get("Requirement ID")) for r in rtm if re.match(r"\s*dependency only\s*:", str(r.get("Coverage Note") or ""), re.I)
@@ -670,9 +682,9 @@ def main():
     if log is not None:
         write_tab(wb, "Test Change Log", LOG_COLS, log, {"Before": 50, "After": 50, "Reason": 40})
     if data.get("statistics", True) and "Test Statistics" not in (data.get("tabs") or {}):
-        write_tab(wb, "Test Statistics", ["Measure", "Value"], statistics(tcs, recs, rtm), {"Measure": 40, "Value": 12})
+        write_tab(wb, "Test Statistics", ["Measure", "Value"], statistics(tcs, recs, rtm, charters), {"Measure": 40, "Value": 12})
     wb.save(out)
-    print(f"Wrote {out}: {len(tcs)} test cases, {len(recs)} recommended tests, {len(rtm)} RTM rows, "
+    print(f"Wrote {out}: {len(tcs)} test cases, {len(recs)} additional edge cases, {len(charters)} charters, {len(rtm)} RTM rows, "
           f"tabs: {', '.join(wb.sheetnames)}")
 
     validator = Path(__file__).with_name("validate_output.py")

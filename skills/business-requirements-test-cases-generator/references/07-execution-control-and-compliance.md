@@ -105,7 +105,7 @@ When an upstream artifact changes (conflict, clarification, new requirement, gap
 
 ## 33.10 Output Contract
 
-Before generating any final structured deliverable, especially Excel, create an internal **Output Contract**: the checklist of what the deliverable MUST contain under the user's request and the output rules. At minimum evaluate each of these; some resolve to a chat line or a recorded NOT APPLICABLE under Ref 05 §25.1 / §25.2.1: deliverable type, file name, RA workbook availability and integration mode, tabs and order, columns, source-based vs Recommended separation, RTM, statistics, QA Dashboard, risk prioritization, E2E output, gaps, ambiguities, traceability, ordering/grouping, language, status behavior, final summary, any user-specific format.
+Before generating any final structured deliverable, especially Excel, create an internal **Output Contract**: the checklist of what the deliverable MUST contain under the user's request and the output rules. At minimum evaluate each of these; some resolve to a chat line or a recorded NOT APPLICABLE under Ref 05 §25.1 / §25.2.1: deliverable type, file name, RA workbook availability and integration mode, tabs and order, columns, source-based vs Additional Edge Cases separation, RTM, statistics, QA Dashboard, risk prioritization, E2E output, gaps, ambiguities, traceability, ordering/grouping, language, status behavior, final summary, any user-specific format.
 
 ### Authority rule
 
@@ -119,7 +119,7 @@ Before workbook creation, explicitly resolve: **Does an existing Requirement Ana
 
 ## 33.11 Pre-Generation Gate
 
-No final workbook or structured deliverable may be generated until every precondition holds: Unified Requirement Baseline complete; Requirement Analysis processed when provided; Requirement and Scenario Preparation complete; QA Test Design Reasoning complete; Coverage Obligations extracted; test design techniques selected; scope-based test types evaluated; Modules and Main Test Scenarios identified/validated; required source-based Test Cases generated; Dependency/Integration coverage evaluated; duplicate review, coverage completeness review, and Recommended Tests review completed; Traceability prepared; Coverage Gaps and (where applicable) Ambiguities/Clarifications identified; final QA validation completed; Output Contract completed; existing-vs-standalone workbook decision resolved when Excel is requested.
+No final workbook or structured deliverable may be generated until every precondition holds: Unified Requirement Baseline complete; Requirement Analysis processed when provided; Requirement and Scenario Preparation complete; QA Test Design Reasoning complete; Coverage Obligations extracted; test design techniques selected; scope-based test types evaluated; Modules and Main Test Scenarios identified/validated; required source-based Test Cases generated; Dependency/Integration coverage evaluated; duplicate review, coverage completeness review, and Additional Edge Cases review completed; Traceability prepared; Coverage Gaps and (where applicable) Ambiguities/Clarifications identified; final QA validation completed; Output Contract completed; existing-vs-standalone workbook decision resolved when Excel is requested.
 
 If one is missing, do not proceed: complete it if safely possible, otherwise classify it `BLOCKED`, `CONTROLLED GAP`, or `CLARIFICATION REQUIRED`. Never silently omit it.
 
@@ -140,7 +140,7 @@ python scripts/validate_output.py "<workbook>.xlsx" --no-ra
 
 Record its output. A `FAIL` line is a failed contract item: correct the artifact and re-run. Drop a manual check only if the validator does it.
 
-It checks on every test case tab: field list and order, `Verify that` titles, `Priority` / `Priority Candidate` vocabularies, `Status`, non-empty Steps / Expected Result / Traceability, no execution verdict or results column. Across the workbook: ID uniqueness and non-reset, at least one test case, the always-required tabs (`Detailed Test Cases`, RTM), RTM traceability in **both** directions, RTM Requirement Type vocabulary and ID shape (Ref 05 §13), RTM status against linked tests, `N/A:` Coverage Note only on a Not Covered row, Coverage Gaps and Ambiguities tabs without an RA, no vague Expected Result (Ref 04), a finding row (Coverage Gaps, Ambiguities or TC Clarifications) for every ID in a `GAP (<ID>)`, `GAP: <ID>` or `GAP, see <ID>` flag and an ID in every `GAP (...)` flag (Ref 09 §1.7), stated total and recommended counts against actual rows, and every `Step N:` in an Expected Result naming a step the test has, with no malformed step reference (Ref 04 "Per-step expected results"). With `--update` (Ref 12): N/A only with a reason, the Test Change Log, no N/A test counted as coverage; `--out-of-scope` (Ref 10 §34.5) leaves the listed IDs out of the `--source-ids` check. When a `Recommended Tests` tab exists (Ref 05 Section 25.2 item 7): the source-separation label, the `Recommended Tests Rationale` tab and its four fields, and the ID mapping both ways. With `--ra`: cell-for-cell preservation of the RA content; the run fails unless `--ra` or `--no-ra` is given. It warns, without failing, on a denied permission test with no positive test of the same action, on a workbook with no source-based test, and on a test with two or more steps and expected lines and no `Step N:` reference.
+It checks on every test case tab: field list and order, `Verify that` titles, `Priority` / `Priority Candidate` vocabularies, `Status`, non-empty Steps / Expected Result / Traceability, no execution verdict or results column. Across the workbook: ID uniqueness and non-reset, at least one test case, the always-required tabs (`Detailed Test Cases`, RTM), RTM traceability in **both** directions, RTM Requirement Type vocabulary and ID shape (Ref 05 §13), RTM status against linked tests, `N/A:` Coverage Note only on a Not Covered row, Coverage Gaps and Ambiguities tabs without an RA, no vague Expected Result (Ref 04), a finding row (Coverage Gaps, Ambiguities or TC Clarifications) for every ID in a `GAP (<ID>)`, `GAP: <ID>` or `GAP, see <ID>` flag and an ID in every `GAP (...)` flag (Ref 09 §1.7), stated total and recommended counts against actual rows, and every `Step N:` in an Expected Result naming a step the test has, with no malformed step reference (Ref 04 "Per-step expected results"). With `--update` (Ref 12): N/A only with a reason, the Test Change Log, no N/A test counted as coverage; `--out-of-scope` (Ref 10 §34.5) leaves the listed IDs out of the `--source-ids` check. When an `Additional Edge Cases` tab exists (Ref 05 Section 25.2 item 7): the source-separation label, the `Additional Edge Cases Rationale` tab and its four fields, and the ID mapping both ways. With `--ra`: cell-for-cell preservation of the RA content; the run fails unless `--ra` or `--no-ra` is given. It warns, without failing, on a denied permission test with no positive test of the same action, on a workbook with no source-based test, and on a test with two or more steps and expected lines and no `Step N:` reference.
 
 ### Minimum reconciliation checks
 
@@ -148,11 +148,11 @@ The validator does not do these; they stay **narrative QA checks**:
 
 - Per-type and per-priority statistics are calculated from the generated data, not carried over from an earlier draft (per-type counts can be primary-type or every-tagged-type; Ref 05 §16 fixes only the builder's tab).
 - Coverage percentages: the builder computes them from the RTM in Test Statistics (Ref 05 §13, one decimal); check that the chat summary quotes those figures.
-- Each Recommended Test is individually grounded in the source, the Requirement Analysis, or generated coverage.
+- Each Additional Edge Case is individually grounded in the source, the Requirement Analysis, or generated coverage.
 
 #### Content
 
-Expected modules, Main Test Scenarios, source-based Test Cases, and (when applicable) Recommended Tests exist; every Coverage Obligation is represented or classified as gap/blocked/recommended.
+Expected modules, Main Test Scenarios, source-based Test Cases, and (when applicable) Additional Edge Cases exist; every Coverage Obligation is represented or classified as gap/blocked/recommended.
 
 #### Workbook structure
 
@@ -230,9 +230,9 @@ The final output actually contains the tests and coverage information the analys
 
 ---
 
-## 33.17 Recommended Tests Control
+## 33.17 Additional Edge Cases Control
 
-`references/05-output-and-reporting.md` Section 21 stays authoritative. Also: record the recommendation review as executed; reconcile Recommended Tests against Detailed Test Cases to prevent duplicate coverage; keep output counts equal to the actual Recommended Tests tab; keep the explicit no-recommendations statement when there are none. Never turn a recommendation into a documented requirement.
+`references/05-output-and-reporting.md` Section 21 stays authoritative. Also: record the recommendation review as executed; reconcile Additional Edge Cases against Detailed Test Cases to prevent duplicate coverage; keep output counts equal to the actual Additional Edge Cases tab; keep the explicit no-recommendations statement when there are none. Never turn a recommendation into a documented requirement.
 
 ---
 

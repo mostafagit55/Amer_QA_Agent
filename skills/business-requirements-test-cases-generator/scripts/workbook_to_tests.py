@@ -14,8 +14,9 @@ computed again from the edited tests: Test Statistics, the default Source
 Status, RTM Test Case IDs and Coverage Status where they equal what the
 traceability gives, and RTM Readiness (RA) / Blocking Findings of rows that
 are RA requirements (filled again from the updated RA; values typed on other
-rows are kept). The Recommended Tests label is read back and set again by the
-builder. A "No ... identified after review" row reads back as an empty tab.
+rows are kept). The Additional Edge Cases label is read back and set again by the
+builder. A workbook from before 2026-12-07 has that tab as Recommended Tests (and its
+Rationale); both names are read. A "No ... identified after review" row reads back as an empty tab.
 BA Answer cells are kept.
 """
 
@@ -28,10 +29,11 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 sys.path.insert(0, str(Path(__file__).parent))
-from build_workbook import REC_LABEL, STEP_NO, TABS_WITH_RA, cell  # noqa: E402
+from build_workbook import (CHARTER_TAB, OLD_REC_TAB, RAT_TAB, REC_LABEL, REC_TAB, STEP_NO,  # noqa: E402
+                            TABS_WITH_RA, cell)
 
-BUILT = {"Detailed Test Cases", "Recommended Tests", "Recommended Tests Rationale", "RTM", "Test Statistics",
-         "Test Change Log"}       # the builder carries the log forward from --previous (Ref 12)
+BUILT = {"Detailed Test Cases", REC_TAB, RAT_TAB, OLD_REC_TAB, OLD_REC_TAB + " Rationale", CHARTER_TAB, "RTM",
+         "Test Statistics", "Test Change Log"}       # the builder carries the log forward from --previous (Ref 12)
 FROM_RA = ("Readiness (RA)", "Blocking Findings")
 PLACEHOLDER = re.compile(r"^No .*\bidentified after review\.?$", re.I)
 
@@ -82,12 +84,16 @@ def main():
         sys.exit(f"ERROR: {args.workbook} has no 'Detailed Test Cases' tab - not a test-case workbook")
 
     data = {"test_cases": rows_of(wb["Detailed Test Cases"])}
-    if "Recommended Tests" in wb.sheetnames:
-        data["recommended"] = rows_of(wb["Recommended Tests"])
-    if "Recommended Tests Rationale" in wb.sheetnames:
+    rec = next((t for t in (REC_TAB, OLD_REC_TAB) if t in wb.sheetnames), None)
+    rat = next((t for t in (RAT_TAB, OLD_REC_TAB + " Rationale") if t in wb.sheetnames), None)
+    if rec:
+        data["recommended"] = rows_of(wb[rec])
+    if rat:
         data["rationale"] = [{k: v for k, v in r.items()
                               if not (k == "Source Status" and v == "Not Explicitly Defined in Source")}
-                             for r in rows_of(wb["Recommended Tests Rationale"])]
+                             for r in rows_of(wb[rat])]
+    if CHARTER_TAB in wb.sheetnames:
+        data["charters"] = rows_of(wb[CHARTER_TAB])
     for t in data["test_cases"] + data.get("recommended", []):
         t["Test Steps"] = steps(t.get("Test Steps"))
 

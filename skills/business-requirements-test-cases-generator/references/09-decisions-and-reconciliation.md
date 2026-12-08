@@ -18,7 +18,7 @@ Every test condition derived during QA Reasoning (Stage 4) and Coverage Obligati
 |---|---|---|---|---|
 | **EXPLICIT** | The requirement states the behavior directly. | Yes | No | Normal test case |
 | **DERIVED** | The behavior follows logically and necessarily from an explicit requirement. | Yes | No | Normal test case |
-| **RECOMMENDED** | Sound QA practice, but not established as a business rule in the source. | Yes | No | `Recommended Test — Not Explicitly Defined in Source` |
+| **RECOMMENDED** | Sound QA practice, but not established as a business rule in the source. | Yes | No | `Additional Edge Case — Not Explicitly Defined in Source` |
 | **UNDEFINED** | The source does not define the behavior for this condition. | Case-dependent — see §1.3 | Rarely | Coverage Gap / Clarification |
 | **GAP** | A needed piece of information is missing, but test design can proceed around it. | Partial — design the test, flag the unknown | No | Coverage Gap |
 | **BLOCKED** | Test design is impossible without information that does not exist in any source. | No | **Yes, for that item only** | Blocked Condition |
@@ -149,7 +149,7 @@ Answer each explicitly. A "no" must be resolved or classified before proceeding.
 4. Did every coverage obligation produce a test case, a recommendation, or a documented gap?
 5. Does every generated test case appear in the final output?
 6. **Does the output carry every required field for every test case, with no column dropped?**
-7. Are all Recommended Tests preserved in the deliverable?
+7. Are all Additional Edge Cases preserved in the deliverable?
 8. Are all Gaps, Undefined, and Blocked items preserved in the deliverable?
 9. Does the traceability matrix reference only test cases that actually exist in the output?
 10. Does the statistics or dashboard section match the actual generated counts?
@@ -189,7 +189,7 @@ Executed at Stage 13, immediately before delivery. Keep it short and answer hone
 - [ ] Required test coverage generated
 - [ ] Every condition carries a §1 classification
 - [ ] Traceability preserved end to end
-- [ ] Recommended Tests preserved and labeled
+- [ ] Additional Edge Cases preserved and labeled
 - [ ] Gaps, Undefined, and Blocked items preserved
 - [ ] No unsupported business rule invented
 - [ ] No pipeline stage silently skipped

@@ -20,19 +20,19 @@ Requirement IDs are never invented (Ref 04 §10), so a test case traces to the s
 
 ## 34.3 Large inputs
 
-**Large** (size class `large`, or many modules): process module by module (Ref 07 §33.21). Write each module's test cases, recommended tests, RTM rows and gap rows to its own fragment `work/tests/NN-<module>.json`, with its own Test Case ID prefix, and keep `work/progress.md` listing finished modules. If the session is interrupted, read `work/progress.md` and continue with the next module — finished fragments are not redone. `build_workbook.py work/tests ...` merges the fragments in name order.
+**Large** (size class `large`, or many modules): process module by module (Ref 07 §33.21). Write each module's test cases, additional edge cases, RTM rows and gap rows to its own fragment `work/tests/NN-<module>.json`, with its own Test Case ID prefix, and keep `work/progress.md` listing finished modules. If the session is interrupted, read `work/progress.md` and continue with the next module — finished fragments are not redone. `build_workbook.py work/tests ...` merges the fragments in name order.
 
 **Module checklist (owner decision, 2026-11-15).** Long runs drop per-module rules in their later modules. Before ticking a module, re-open and apply to that module: Ref 03 §7.11 (value lists), Ref 03 "Permission & Authorization Testing" (denied, positive, attempt without the screen), Ref 04 §12.3a (system-filled fields) and Ref 09 §1.7 (readiness: every READY / PARTIALLY READY requirement tested, every untested one recorded). Then add one line per fragment to `work/progress.md`:
 
 `- [x] 20-assignment | RTM rows: 14 | checked: lists, permissions, system-filled, readiness`
 
-The name is the fragment's file name without `.json`; `RTM rows` is the number of rows in that fragment's `rtm` (count them from the fragment, not from memory). `build_workbook.py` refuses a fragment folder when `work/progress.md` is missing, or a fragment with test cases has no ticked line, a different RTM count, or a check not ticked. A fragment with no test cases and no recommended tests (shared tabs only) needs no line; when a module has two lines, the last one counts. A single `work/tests.json` is not checked.
+The name is the fragment's file name without `.json`; `RTM rows` is the number of rows in that fragment's `rtm` (count them from the fragment, not from memory). `build_workbook.py` refuses a fragment folder when `work/progress.md` is missing, or a fragment with test cases has no ticked line, a different RTM count, or a check not ticked. A fragment with no test cases and no additional edge cases (shared tabs only) needs no line; when a module has two lines, the last one counts. A single `work/tests.json` is not checked.
 
 ## 34.4 Rendering and `tests.json`
 
 Render with `scripts/build_workbook.py` (commands in SKILL.md V6.5); never write openpyxl code.
 
-`tests.json` keys: `test_cases` and `recommended` (each row carries the 14 fields of Ref 04 §10, named exactly as there; Test Steps may be a list; in an update, `N/A Reason` on an N/A test and `Change Reason` on an added or changed one, Ref 12), `out_of_scope` (a run on part of the source, §34.5; never rendered), `rationale` (Recommendation ID, Reason for Recommendation, Potential Risk, Risk Level), `rtm` (Requirement ID, Requirement Type, Requirement Description, optional Coverage Status, optional Test Case IDs — when left out they are filled from the test cases' traceability; write them for per-AC rows that share a story ID), and `tabs` (any further tab as a list of rows: Main Test Scenarios, E2E Scenarios, Coverage Gaps, Ambiguities, … when there is no RA workbook, of which `Coverage Gaps` and `Ambiguities` are always present, Ref 05 §25.2.1; with one, only `TC Clarifications`, per Ref 05 §25.1). The builder copies the RA workbook (never writing it), appends the tabs, computes `Test Statistics`, sets the Recommended Tests label, adds an empty `BA Answer` column at the end of `Coverage Gaps`, `Ambiguities` and `TC Clarifications` (the team types the BA's answers there; never fill it yourself — see Ref 11), and runs `validate_output.py`; its exit code is the validator's. Fix the JSON and re-run until it reports `ALL CHECKS PASSED`.
+`tests.json` keys: `test_cases` and `recommended` (each row carries the 14 fields of Ref 04 §10, named exactly as there; Test Steps may be a list; in an update, `N/A Reason` on an N/A test and `Change Reason` on an added or changed one, Ref 12), `out_of_scope` (a run on part of the source, §34.5; never rendered), `rationale` (Recommendation ID, Reason for Recommendation, Potential Risk, Risk Level, Quality Characteristic), `charters` (Ref 05 §21.9), `rtm` (Requirement ID, Requirement Type, Requirement Description, optional Coverage Status, optional Test Case IDs — when left out they are filled from the test cases' traceability; write them for per-AC rows that share a story ID), and `tabs` (any further tab as a list of rows: Main Test Scenarios, E2E Scenarios, Coverage Gaps, Ambiguities, … when there is no RA workbook, of which `Coverage Gaps` and `Ambiguities` are always present, Ref 05 §25.2.1; with one, only `TC Clarifications`, per Ref 05 §25.1). The builder copies the RA workbook (never writing it), appends the tabs, computes `Test Statistics`, sets the Additional Edge Cases label, adds an empty `BA Answer` column at the end of `Coverage Gaps`, `Ambiguities` and `TC Clarifications` (the team types the BA's answers there; never fill it yourself — see Ref 11), and runs `validate_output.py`; its exit code is the validator's. Fix the JSON and re-run until it reports `ALL CHECKS PASSED`.
 
 ## 34.5 Running on part of the source (owner decision, 2026-11-16)
 
@@ -60,7 +60,7 @@ When the user asks for test cases for some use cases or stories only (a manufact
   another use case); its RTM row stays `dependency only: …`, naming what the in-scope tests cover.
   Every outside ID with a link keeps an RTM row: Coverage Status Partially Covered, Coverage Note
   `dependency only: <what the in-scope tests cover>` (the builder refuses that note on any other status, except Not
-  Covered when only Recommended Tests test the link - a recommendation never covers, Ref 05 §13). A link
+  Covered when only Additional Edge Cases test the link - a recommendation never covers, Ref 05 §13). A link
   that no test can be designed for (the source never says how the two parts meet) keeps its RTM row as Not Covered
   with an `UNDEFINED:` or `BLOCKED:` note naming the finding (Ref 09 §1.3) - it is still not out of scope.
 - **What is left out is listed in `tests.json`, never in the workbook.** Key `out_of_scope`: one row per source ID
@@ -86,7 +86,7 @@ python scripts/to_agentex.py "<workbook>.xlsx" --out <agentex project> --suite <
 ```
 
 It reads the workbook or `work/tests.json` and writes, into the agentex project:
-- `test/<suite>/<Test Case ID>.md` - one spec per test whose Status is not N/A, Recommended Tests included
+- `test/<suite>/<Test Case ID>.md` - one spec per test whose Status is not N/A, Additional Edge Cases included
   (marked "not explicitly defined in the source: ask the BA before filing a bug"). The file name is the test ID,
   so agentex's report names the workbook's test. The header line gives Type, Priority and Traces; each
   Expected Result line that starts `Step N:` (Ref 04 "Per-step expected results", owner decision 2026-11-30) is
@@ -122,7 +122,7 @@ sections, and reads every other section of both as usual:
   reconciliation - the validator does it), §12-§14 (working state, recovery, compliance summary).
 
 So the Final Delivery Gate (§33.13), the Fail-Safe Stop (§33.14), Coverage Reconciliation (§33.16), the
-Recommended Tests control (§33.17), the N/A words (§33.23) and the no-silent-skipping rules (§33.22, Ref 08 §11)
+Additional Edge Cases control (§33.17), the N/A words (§33.23) and the no-silent-skipping rules (§33.22, Ref 08 §11)
 still apply. The Execution Compliance Ledger that SKILL.md and §33.2 require is, on this path, `work/ledger.md`:
 one line per phase, as §33.3 has it - phase, status (the §33.5 words: NOT STARTED, IN PROGRESS, COMPLETE,
 COMPLETE WITH CONTROLLED GAP, BLOCKED, FAILED), evidence (a file, or the command output). Its first line records

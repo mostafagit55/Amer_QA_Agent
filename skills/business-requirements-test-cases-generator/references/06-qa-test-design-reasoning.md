@@ -38,7 +38,7 @@ Not verbatim but follows directly (Core Safety Boundary). Example: `Grade must b
 
 ### RECOMMENDED
 
-Valuable for QA (risk, failure modes, security, regression) but neither documented nor reliably derivable; kept apart from Detailed Test Cases under the Recommended Tests rules.
+Valuable for QA (risk, failure modes, security, regression) but neither documented nor reliably derivable; kept apart from Detailed Test Cases under the Additional Edge Cases rules.
 
 ### NOT APPLICABLE
 
@@ -134,7 +134,7 @@ Every materially distinct applicable condition must either:
 
 - become a Coverage Obligation,
 - be classified as Not Applicable,
-- be classified as Recommended and handled by the Recommended Tests process, or
+- be classified as Recommended and handled by the Additional Edge Cases process, or
 - be classified as Undefined, Gap, or Blocked (Ref 09 §1.3) and reported as a Gap / Ambiguity / Clarification — a GAP is also tested, with the unknown flagged on a test that performs that action, or its own test when none does (Ref 09 §1.2, Ref 03 §7.4).
 
 Track obligations with the Coverage Obligation Mapping rules in `references/03-coverage-and-test-cases.md`; each obligation also carries its Reasoning Status. Do not create a second competing Coverage Obligation model.
@@ -177,12 +177,12 @@ Do not label a missing test for undefined business behavior as a source-based te
 
 ## 32.16 Interaction with Existing Rules
 
-This layer identifies and structures conditions; the rules in Ref 01–05 (boundary, technique, dependency, E2E, Recommended Tests, duplicate prevention) decide how they become coverage and stay authoritative in their areas. Source-of-Truth and Conflict Resolution rules are authoritative at all times.
+This layer identifies and structures conditions; the rules in Ref 01–05 (boundary, technique, dependency, E2E, Additional Edge Cases, duplicate prevention) decide how they become coverage and stay authoritative in their areas. Source-of-Truth and Conflict Resolution rules are authoritative at all times.
 
 ## 32.17 Post-Generation Reasoning Review
 
-After generation, review in reverse: **Requirements → Conditions / Constraints → Coverage Obligations → Test Cases → Uncovered Obligations → Recommended Tests / Gaps**, finding uncovered or partial obligations, duplicates, over-combined or unjustified tests, unsupported assumptions, and misclassified recommendations.
+After generation, review in reverse: **Requirements → Conditions / Constraints → Coverage Obligations → Test Cases → Uncovered Obligations → Additional Edge Cases / Gaps**, finding uncovered or partial obligations, duplicates, over-combined or unjustified tests, unsupported assumptions, and misclassified recommendations.
 
 - An uncovered source-based Coverage Obligation is addressed through test generation or reported as a Coverage Gap.
 - If it is uncovered only because expected behavior is undefined, report the underlying Requirement Gap / Ambiguity instead of inventing a test expectation.
-- A valuable test that is not source-supported goes through the Recommended Tests process.
+- A valuable test that is not source-supported goes through the Additional Edge Cases process.

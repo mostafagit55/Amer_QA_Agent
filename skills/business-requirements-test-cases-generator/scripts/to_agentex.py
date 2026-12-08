@@ -8,7 +8,8 @@ test-design script (create-cases.js) reads.
                          [--target URL] [--azure-story ID]
 
 Writes <out>/test/<suite>/<Test Case ID>.md for every test whose Status is not N/A (Detailed Test Cases and
-Recommended Tests); with --azure-story also <out>/.agentex/scratch/cases.json. It writes nothing when any
+Additional Edge Cases - Recommended Tests in a workbook from before 2026-12-07; Exploratory Charters are not
+scripted tests and are not converted); with --azure-story also <out>/.agentex/scratch/cases.json. It writes nothing when any
 test lacks steps or an Expected Result, or when the suite folder holds specs this run would not write (a test
 set N/A since: choose a new --suite, or clear the folder yourself).
 
@@ -52,7 +53,7 @@ def load(path):
         if "Detailed Test Cases" not in wb.sheetnames:
             sys.exit(f"ERROR: {path} has no 'Detailed Test Cases' tab - not a test-case workbook")
         tests = rows_of(wb["Detailed Test Cases"])
-        tests += rows_of(wb["Recommended Tests"]) if "Recommended Tests" in wb.sheetnames else []
+        tests += next((rows_of(wb[t]) for t in ("Additional Edge Cases", "Recommended Tests") if t in wb.sheetnames), [])
     else:
         data = json.loads(path.read_text(encoding="utf-8"))
         tests = list(data.get("test_cases") or []) + list(data.get("recommended") or [])
@@ -184,7 +185,7 @@ def spec_md(t, target):
     out.append(f"Type: {t.get('Test Type', '')} | Priority: {t.get('Priority', '')} | "
                f"Traces: {t.get('Requirement Traceability', '')}")
     if tid.upper().startswith("REC"):
-        out += ["", "> Recommended test - not explicitly defined in the source: if the result differs, ask the BA "
+        out += ["", "> Additional edge case - not explicitly defined in the source: if the result differs, ask the BA "
                     "before filing a bug."]
     for title, key in (("Preconditions", "Preconditions"), ("Test data", "Test Data")):
         if str(t.get(key) or "").strip():
@@ -212,7 +213,7 @@ def azure_case(t):
     exp, chk, notes, any_expect = per_step(t)
     st = [{"type": "action", "text": f"Priority: {t.get('Priority', '')} | Traces: {t.get('Requirement Traceability', '')}"}]
     if tid.upper().startswith("REC"):
-        st.append({"type": "action", "text": "Recommended test - not explicitly defined in the source: if the result "
+        st.append({"type": "action", "text": "Additional edge case - not explicitly defined in the source: if the result "
                                              "differs, ask the BA before filing a bug."})
     for label, key in (("Precondition", "Preconditions"), ("Test data", "Test Data")):
         if str(t.get(key) or "").strip():

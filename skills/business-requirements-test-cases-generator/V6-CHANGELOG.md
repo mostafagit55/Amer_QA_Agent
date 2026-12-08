@@ -681,3 +681,36 @@ attempt-without-the-screen tests are unchanged.
 
 **Publishing (2026-12-01)**
 - Client identifiers replaced with generic examples for publishing, no rule change.
+
+**Additional Edge Cases and experience-based techniques (owner decision 2026-12-07)**
+- Renamed: the `Recommended Tests` tab is `Additional Edge Cases` (and its
+  `Additional Edge Cases Rationale`); the label is `Additional Edge Case — Not
+  Explicitly Defined in Source`. IDs keep the `REC-` prefix and tests.json keeps
+  the `recommended` / `rationale` keys, so earlier workbooks and IDs carry on.
+  `workbook_to_tests.py`, `build_workbook.py --previous` and `to_agentex.py` read
+  a workbook with the old tab names.
+- Error guessing (ISTQB CTFL v4.0.1 §4.4.1): fault attacks worked field by field
+  (Ref 05 §21.1.2).
+- Checklist-based testing (§4.4.3): the user's defect checklist, when given, is
+  walked after the attacks (Ref 05 §21.1.3).
+- ISO/IEC 25010 (§2.2.1): `Quality Characteristic` column in the rationale tab;
+  the validator fails an unknown value and warns on an empty one (Ref 05 §21.4).
+- Exploratory testing (§4.4.2): `Exploratory Charters` tab (`charters` key) for
+  risky areas with no proposable outcome - `Explore <target> with <resources> to
+  discover <information>`, timebox, trigger; never a test, never covers an RTM row,
+  not converted to agentex (Ref 05 §21.9, validator checks).
+
+**Mandatory and unique fields (owner decision 2026-12-08)**
+- Empty mandatory fields of one action are one test case: one step per
+  user-entered mandatory field, each step a fresh form (or the record reopened)
+  with one violation and its own `Step N:` expected result. Add and, when
+  editing is permitted, Edit (the field keeps its previous value); read-only
+  fields after save are out; which fields are editable follows Create-to-Edit
+  (Ref 03); fields with a default the user cannot clear are out.
+  The one-violation rule now reads "per execution" (Ref 02, Ref 04 §11.1, §12.3,
+  §12.3a; home: Ref 03 Mandatory and Unique Fields).
+- Unique fields: a duplicate test on Add and on Edit; saving a record without
+  changing its unique value is a step of the positive edit test.
+  A system-generated unique value is duplicated through the inputs that build it
+  (GAP when the source does not define how).
+- Spaces only stays an Additional Edge Case unless the source defines it.

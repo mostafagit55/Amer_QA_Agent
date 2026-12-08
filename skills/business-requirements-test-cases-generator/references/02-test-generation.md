@@ -20,7 +20,7 @@ Apply these principles throughout test generation:
 5. **Do Not Invent Requirements**
    Never invent, assume, reinterpret, or extend a requirement and present the resulting behavior as a documented requirement.
 
-6. **Distinguish Source-Based and Recommended Tests**
+6. **Distinguish Source-Based Tests and Additional Edge Cases**
    Keep tests from documented requirements separate from QA recommendations the source does not define.
 
 7. **Do Not Fabricate Execution Results**
@@ -35,7 +35,7 @@ Apply these principles throughout test generation:
 10. **One Atomic Objective per Test Case**
     Each test case must validate **one clear, atomic, and independently verifiable business behavior, condition, validation, or expected outcome**.
 
-    Do not combine independently testable conditions because they share a requirement, rule, workflow, or area. Split only for a different partition or boundary point of the same input, an invalid partition, a different decision outcome, a different starting state, a different role or group, or different preconditions or a separate run; valid partitions of different inputs may share one positive test (Each Choice coverage), and one test may chain several valid transitions (owner decision, 2026-11-30, ISTQB FL v4.0.1 §4.2.1, §4.2.4). The outcomes of one action run once with the same data, role and state are verification points of one test case, each a step-referenced expected result; options sharing one mechanism (Ref 03 §7.1) and omitted optional fields are data rows of one test; a negative test carries one violation (Ref 04 §12.3, owner decision 2026-11-30).
+    Do not combine independently testable conditions because they share a requirement, rule, workflow, or area. Split only for a different partition or boundary point of the same input, an invalid partition, a different decision outcome, a different starting state, a different role or group, or different preconditions or a separate run; valid partitions of different inputs may share one positive test (Each Choice coverage), and one test may chain several valid transitions (owner decision, 2026-11-30, ISTQB FL v4.0.1 §4.2.1, §4.2.4). The outcomes of one action run once with the same data, role and state are verification points of one test case, each a step-referenced expected result; options sharing one mechanism (Ref 03 §7.1) and omitted optional fields are data rows of one test; each execution carries one violation (Ref 04 §12.3, owner decision 2026-11-30; empty mandatory fields: Ref 03 Mandatory and Unique Fields).
 
 11. **Do Not Combine Normal and Boundary Conditions**
     Normal and boundary conditions are separate scenarios, and each boundary point stands alone. A closed range gets the 2-value BVA points (owner decision, 2026-11-30, ISTQB FL v4.0.1 §4.2.2): each boundary and its closest neighbour outside — exactly the lower boundary, exactly the upper boundary, immediately below the lower, and immediately above the upper, four tests for a range with two boundaries. A value within the range is a separate test only when no boundary test already exercises that valid partition or the source gives it its own behavior.
@@ -56,7 +56,7 @@ Do not generate source-based test cases for functionality, validations, permissi
 
 Do not generate source-based non-functional test cases (performance, load, scalability, security, accessibility, compatibility, usability, reliability, and similar) unless the requirement is explicitly documented, clearly required by an applicable documented standard or mandatory system constraint, or explicitly requested by the user.
 
-- Otherwise non-functional coverage goes only under Recommended Tests, with no invented thresholds, performance targets, response-time or capacity limits, or compliance claims.
+- Otherwise non-functional coverage goes only under Additional Edge Cases, with no invented thresholds, performance targets, response-time or capacity limits, or compliance claims.
 - A relevant non-functional area with missing or unclear criteria is a Gap / Ambiguity / Clarification.
 
 15. **Use the Requirement Analysis as a Test Design Baseline**
@@ -150,7 +150,7 @@ Before generating test cases, evaluate from the Unified Requirement Baseline (sc
 
 1. Not every Test Type by default. A Test Type applies when the documented scope, system characteristics, environment, business context, or risk reliably supports it, even without a detailed functional requirement.
 2. Do not invent unsupported browsers, operating systems, devices, languages, locales, environments, performance targets, security requirements, or other scope.
-3. An applicable Test Type whose scope, environment, or expected behavior is undefined is a Gap / Ambiguity / Clarification or an Additional Recommended Test.
+3. An applicable Test Type whose scope, environment, or expected behavior is undefined is a Gap / Ambiguity / Clarification or an Additional Edge Case.
 4. Distinguish **Source-Based Test Coverage** (documented requirements or explicit scope) from **Risk-Based / Recommended Coverage** (QA risk, system characteristics, best practice).
 5. Apply Section 5 techniques within each Test Type, with traceability to requirement, scenario, and risk.
 6. In final Coverage Validation, do not omit meaningful scope-based coverage because functional tests exist.
@@ -178,7 +178,7 @@ Do not generate channel-specific test cases by default merely because multiple c
 
 ### When Channel-Specific Behavior Is Undefined
 
-When the source references multiple channels but does not define behavior, constraints, or outcome per channel: do not invent channel-specific behavior, validations, or expected results; raise a Coverage Gap / Clarification; consider channel-specific coverage as an Additional Recommended Test where meaningful QA risk exists.
+When the source references multiple channels but does not define behavior, constraints, or outcome per channel: do not invent channel-specific behavior, validations, or expected results; raise a Coverage Gap / Clarification; consider channel-specific coverage as an Additional Edge Case where meaningful QA risk exists.
 
 ### Traceability
 

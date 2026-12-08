@@ -22,7 +22,7 @@ starts only when the user says so.
    | Skill | Changelog | Version | Fingerprint |
    |---|---|---|---|
    | `qa-requirements-analysis` | `CHANGELOG.md` | v6.9.6 | `4722fd2abecd` |
-   | `business-requirements-test-cases-generator` | `V6-CHANGELOG.md` | v6 (2026-12-01, publishing) | `761900a6cece` |
+   | `business-requirements-test-cases-generator` | `V6-CHANGELOG.md` | v6 (2026-12-01, publishing) | `ab85c6ff7d47` |
 
    A missing skill or a different fingerprint means the bundled copy is incomplete:
    say what you found and stop. (The table is updated with each QA Agent release;
@@ -77,7 +77,7 @@ starts only when the user says so.
 
 Update `qa-run.md`, then reply briefly in the user's language:
 - phase done, artifact paths, the validator result line;
-- counts (requirements / findings, or tests / recommended) and the open
+- counts (requirements / findings, or tests / additional edge cases / charters) and the open
   questions for the BA (count and the top 3);
 - the next phase and how to start it: "continue" here, or in a new conversation
   "qa-agent: continue <run folder>" (a new conversation starts with a clean

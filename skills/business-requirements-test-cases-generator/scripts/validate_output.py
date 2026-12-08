@@ -21,11 +21,17 @@ from openpyxl import load_workbook
 FIELDS = ["Module", "Main Test Scenario", "Test Case ID", "Test Case Title", "Test Type",
           "Priority", "Preconditions", "Test Data", "Test Steps", "Expected Result",
           "Requirement Traceability", "Priority Candidate", "Automation Candidate", "Status"]
-TC_TABS = ["Detailed Test Cases", "Recommended Tests"]
+REC_TAB = "Additional Edge Cases"                # "Recommended Tests" before 2026-12-07
+TC_TABS = ["Detailed Test Cases", REC_TAB]
 # Ref 05 Section 13 requires an RTM. A missing required tab is a failure, never a
 # skipped check — silent skips were how three obligations went unverified.
 REQUIRED_TABS = ["Detailed Test Cases", "RTM"]   # always present (Ref 05 S13, S25.2 item 7)
-RATIONALE_TAB = "Recommended Tests Rationale"     # required only when recommendations exist
+RATIONALE_TAB = "Additional Edge Cases Rationale"   # required only when additional edge cases exist
+CHARTER_TAB = "Exploratory Charters"                 # Ref 05 §21.9, optional
+CHARTER_FIELDS = ["Charter ID", "Module", "Charter", "Requirement Traceability", "Priority", "Timebox (min)", "Status"]
+# ISO/IEC 25010 product quality characteristics (2011 names, as ISTQB CTFL v4.0.1 uses them; 2023 names accepted)
+QUALITY = {"Functional Suitability", "Performance Efficiency", "Compatibility", "Usability", "Reliability", "Security",
+           "Maintainability", "Portability", "Interaction Capability", "Flexibility", "Safety"}
 
 
 def find_rationale(wb):
@@ -33,7 +39,8 @@ def find_rationale(wb):
 
     Ref 05 pins the exact name, but separators and case are style, not substance.
     Real runs produced 'Recommended Tests Rationale' and 'Recommended Tests -
-    Rationale'; failing the second over a hyphen would be a false positive.
+    Rationale' (the tab's earlier name; today 'Additional Edge Cases Rationale'); failing the second
+    over a hyphen would be a false positive.
     """
     want = re.sub(r"[^a-z]", "", RATIONALE_TAB.lower())
     for t in wb.sheetnames:
@@ -42,7 +49,7 @@ def find_rationale(wb):
     return None
 RATIONALE_FIELDS = ["Source Status", "Reason for Recommendation", "Potential Risk", "Risk Level"]
 PC_VOCAB = {"P1 (smoke)", "P2 (regression)", "P3 (nice-to-have)", "N/A"}
-REC_LABEL = "Recommended Test — Not Explicitly Defined in Source"
+REC_LABEL = "Additional Edge Case — Not Explicitly Defined in Source"
 # Ref 05 §13: the RTM Requirement Type vocabulary, and the ID shapes a few of its values go with.
 RTM_TYPES = {"User Story", "Use Case", "Acceptance Criteria", "Business Rule", "Data Requirement",
              "Relationship Requirement", "Dependency", "Workflow State", "E2E Flow", "Finding"}
@@ -326,15 +333,15 @@ def main(path, ra_path=None, no_ra=False, source_ids=None, update=False, out_of_
                     for m in [re.search(r"-(\d+)$", str(r[2]).strip())] if m]
             resets += [f"{tab}: {b[0]} after {a[0]}" for a, b in zip(nums, nums[1:]) if b[1] <= a[1]]
         chk(resets, "Test Case ID sequence never resets or repeats within a tab")
-    # Recommended Tests is conditional (Ref 05 S25.2 item 7): required only when
-    # recommendations exist. Its absence is not a failure; an inconsistent pair is.
-    if "Recommended Tests" in wb.sheetnames:
-        rec_rows = data_rows(wb["Recommended Tests"])
+    # Additional Edge Cases is conditional (Ref 05 S25.2 item 7): required only when
+    # there are any. Its absence is not a failure; an inconsistent pair is.
+    if REC_TAB in wb.sheetnames:
+        rec_rows = data_rows(wb[REC_TAB])
         chk([r[2] for r in rec_rows if r[1] != REC_LABEL],
-            "every recommended test carries the mandatory source-separation label")
+            "every additional edge case carries the mandatory source-separation label")
         rat = find_rationale(wb)
         chk([] if rat else [f"{RATIONALE_TAB} missing"],
-            f"'{RATIONALE_TAB}' accompanies the Recommended Tests tab")
+            f"'{RATIONALE_TAB}' accompanies the {REC_TAB} tab")
         if rat:
             ws = wb[rat]
             header = [str(c.value).strip() for c in ws[1] if c.value]
@@ -342,11 +349,37 @@ def main(path, ra_path=None, no_ra=False, source_ids=None, update=False, out_of_
                 f"{RATIONALE_TAB}: carries the four recommendation-specific fields")
             keyed = {str(r[0]).strip() for r in ws.iter_rows(min_row=2, values_only=True) if r and r[0]}
             rec_ids = {str(r[2]).strip() for r in rec_rows}
-            chk(sorted(rec_ids - keyed), "every recommended test has a rationale row")
+            chk(sorted(rec_ids - keyed), "every additional edge case has a rationale row")
             chk(sorted(k for k in keyed - rec_ids if k),
-                "every rationale row maps to an existing recommended test")
+                "every rationale row maps to an existing additional edge case")
+            if "Quality Characteristic" in header:   # Ref 05 §21.4: ISO/IEC 25010, one per row
+                qi = header.index("Quality Characteristic")
+                rows = [r for r in ws.iter_rows(min_row=2, values_only=True) if r and r[0]]
+                chk([f"{r[0]}: {r[qi]}" for r in rows if r[qi] and str(r[qi]).strip() not in QUALITY],
+                    f"{RATIONALE_TAB}: Quality Characteristic is an ISO/IEC 25010 characteristic")
+                empty = [str(r[0]) for r in rows if not str(r[qi] or "").strip()]
+                if empty:
+                    print(f"WARN  {RATIONALE_TAB}: no Quality Characteristic on {', '.join(empty[:10])} (Ref 05 §21.4)")
     elif find_rationale(wb):
-        chk([find_rationale(wb)], "a rationale tab exists without a Recommended Tests tab")
+        chk([find_rationale(wb)], f"a rationale tab exists without an {REC_TAB} tab")
+    if CHARTER_TAB in wb.sheetnames:   # Ref 05 §21.9
+        ws = wb[CHARTER_TAB]
+        header = [str(c.value).strip() for c in ws[1] if c.value]
+        chk([f for f in CHARTER_FIELDS if f not in header], f"{CHARTER_TAB}: carries its fields")
+        if all(f in header for f in CHARTER_FIELDS):
+            ix = {f: header.index(f) for f in CHARTER_FIELDS}
+            rows = [r for r in ws.iter_rows(min_row=2, values_only=True) if r and r[0]]
+            ids = [str(r[ix["Charter ID"]]).strip() for r in rows]
+            chk([i for i in ids if not re.match(r"^EXP-([A-Z0-9]+-)?\d+$", i)], f"{CHARTER_TAB}: Charter ID is EXP-<n>")
+            chk(sorted({i for i in ids if ids.count(i) > 1}), f"{CHARTER_TAB}: Charter IDs are unique")
+            chk([str(r[ix["Charter ID"]]) for r in rows if not re.match(r"\s*Explore\b.+\bwith\b.+\bto discover\b",
+                                                                        str(r[ix["Charter"]] or ""), re.I | re.S)],
+                f"{CHARTER_TAB}: each charter reads 'Explore <target> with <resources> to discover <information>'")
+            chk([str(r[ix["Charter ID"]]) for r in rows if not str(r[ix["Requirement Traceability"]] or "").strip()],
+                f"{CHARTER_TAB}: each charter names what triggered it")
+            chk([str(r[ix["Charter ID"]]) for r in rows if not isinstance(r[ix["Timebox (min)"]], (int, float))
+                 and not str(r[ix["Timebox (min)"]] or "").strip().isdigit()],
+                f"{CHARTER_TAB}: each charter has a timebox in minutes")
 
     chk([t for t in REQUIRED_TABS if t not in wb.sheetnames], "every required tab is present")
 
@@ -414,7 +447,7 @@ def main(path, ra_path=None, no_ra=False, source_ids=None, update=False, out_of_
         det_ids = {str(r[2]).strip() for r in det if r and r[2] and r[13] != "N/A"}   # an N/A test covers nothing
         chk([r[0] for r in rtm
              if any(i in det_ids for i in re.split(r"[,;\s]+", str(r[3] or ""))) == (r[4] == "Not Covered")],
-            "RTM coverage status agrees with the linked test case list on every row (a Recommended Test "
+            "RTM coverage status agrees with the linked test case list on every row (an Additional Edge Case "
             "alone does not cover)")
 
     # Statistics / dashboard reconciliation — TOTALS ONLY.
@@ -432,11 +465,11 @@ def main(path, ra_path=None, no_ra=False, source_ids=None, update=False, out_of_
     # stale when rows are appended after the statistics were written.
     if "Detailed Test Cases" in wb.sheetnames:
         n_det = len(data_rows(wb["Detailed Test Cases"]))
-        n_rec = len(data_rows(wb["Recommended Tests"])) if "Recommended Tests" in wb.sheetnames else 0
+        n_rec = len(data_rows(wb[REC_TAB])) if REC_TAB in wb.sheetnames else 0
         TOTAL = re.compile(r"^(total test cases|test cases \(source[- ]based\)|source[- ]based test cases"
                            r"|total source[- ]based test cases|source[- ]based test cases generated)", re.I)
         RECOM = re.compile(r"^(recommended tests?|total recommended tests?|recommended tests? generated"
-                           r"|recommended test count)$", re.I)
+                           r"|recommended test count|(total )?additional edge cases?)$", re.I)
         bad = []
         for tab in [t for t in wb.sheetnames if re.search(r"statistic|dashboard|overview", t, re.I)]:
             for row in wb[tab].iter_rows(values_only=True):

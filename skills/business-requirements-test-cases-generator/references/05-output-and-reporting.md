@@ -27,11 +27,11 @@ Coverage Status must contain only one of:
 
 * `Covered` — the linked test cases cover all applicable Coverage Obligations of the requirement.
 * `Partially Covered` — at least one test case is linked, but one or more applicable obligations remain uncovered; explain the uncovered part in the RTM `Coverage Note` (with an RA, §25.1) or the `Coverage Gaps` tab (without one, §25.2.1).
-* `Not Covered` — no Detailed Test Case is linked; Test Case IDs is `—`, or lists only Recommended Tests; explain why in the same place.
+* `Not Covered` — no Detailed Test Case is linked; Test Case IDs is `—`, or lists only Additional Edge Cases; explain why in the same place.
 
 A row marked `Covered` or `Partially Covered` must name at least one Detailed Test Case. A row marked `Not Covered` must name none.
 
-A Recommended Test is listed in Test Case IDs but never covers (2026-11-20): its expected result is QA's, not the source's. A requirement tested only by recommendations is `Not Covered`, with the recommendation IDs still listed and the Coverage Note saying why no source-based test exists (with an RA: `UNDEFINED:` or `BLOCKED:`, Ref 09 §1.3; a dependency row of a run on part of the source keeps its `dependency only:` note, Ref 10 §34.5). The builder sets the status this way, and `validate_output.py` fails a `Covered` or `Partially Covered` row that names recommendations only.
+An Additional Edge Case is listed in Test Case IDs but never covers (2026-11-20): its expected result is QA's, not the source's. A requirement tested only by recommendations is `Not Covered`, with the recommendation IDs still listed and the Coverage Note saying why no source-based test exists (with an RA: `UNDEFINED:` or `BLOCKED:`, Ref 09 §1.3; a dependency row of a run on part of the source keeps its `dependency only:` note, Ref 10 §34.5). The builder sets the status this way, and `validate_output.py` fails a `Covered` or `Partially Covered` row that names recommendations only.
 
 The builder computes the totals in the `Test Statistics` tab, never as rows of the RTM (every RTM row is a requirement with a Requirement Type): requirements in the RTM, how many are Covered, Partially Covered and Not Covered, and two percentages, one decimal (owner decision, 2026-11-30, ISTQB FL v4.0.1 §4.2: coverage is the items fully exercised divided by all items):
 
@@ -130,15 +130,15 @@ For each gap: identify the uncovered requirement, rule, or area; explain why cov
 
 ---
 
-# 21. Additional Recommended Tests
+# 21. Additional Edge Cases
 
 Perform a mandatory QA recommendation review after completing the source-based test case generation and coverage analysis. Do not skip this review. Its input is the whole Unified Requirement Baseline (source documents, Requirement Analysis, rules, dependencies, flows, entities, risks, gaps, ambiguities and the generated source-based test cases), not the Requirement Analysis alone.
 
-Generate an Additional Recommended Test when a meaningful coverage, risk, reliability, security, usability, concurrency, data integrity, integration, or error-handling opportunity exists beyond the documented source-based coverage. Do not generate recommendations merely to increase the number of test cases.
+Generate an Additional Edge Case when a meaningful coverage, risk, reliability, security, usability, concurrency, data integrity, integration, or error-handling opportunity exists beyond the documented source-based coverage. Do not generate recommendations merely to increase the number of test cases.
 
 If the review identifies no meaningful additional recommendations, explicitly state:
 
-`No additional recommended tests identified after QA risk and coverage review.`
+`No additional edge cases identified after QA risk and coverage review.`
 
 ---
 
@@ -150,15 +150,34 @@ For each area, decide whether the risk is already adequately covered, partially 
 
 ## 21.1.1 Source-Based Edge, Boundary, Negative, and Exception Coverage
 
-An edge, boundary, negative or exception condition or data variation that is documented, defined by a Business Rule or Acceptance Criterion, directly derived from documented limits, formats, states, combinations, dependencies or permissions, or an applicable Coverage Obligation must be in the `Detailed Test Cases`. Do not move or classify it as an `Additional Recommended Test` merely because it is unusual, rare, negative, or considered an edge case; the `Additional Recommended Tests` section must not be used as a substitute for required source-based coverage. The distinction is source support and requirement traceability.
+An edge, boundary, negative or exception condition or data variation that is documented, defined by a Business Rule or Acceptance Criterion, directly derived from documented limits, formats, states, combinations, dependencies or permissions, or an applicable Coverage Obligation must be in the `Detailed Test Cases`. Do not move or classify it as an `Additional Edge Case` merely because it is unusual, rare, negative, or considered an edge case; the `Additional Edge Cases` section must not be used as a substitute for required source-based coverage. The distinction is source support and requirement traceability.
 
 An edge or boundary recommendation is allowed only when the condition is not explicitly defined or reliably derivable from the Unified Requirement Baseline and adds meaningful QA value. Recommendations must be grounded in the analyzed system; do not generate generic recommendations unrelated to it.
 
+## 21.1.2 Error Guessing: Fault Attacks (ISTQB CTFL v4.0.1 §4.4.1)
+
+Areas (3), (5), (17) and (18) of §21.1 are worked with this list of likely defects, not from memory. For each input field, value list and action of the analyzed system, try the attacks that fit its type; one that the source does not already settle and that §21.2 does not reject becomes an Additional Edge Case (Reason for Recommendation starts `Error guessing:` and names the attack).
+
+| Target | Attacks |
+|---|---|
+| Text | empty; spaces only; leading / trailing spaces; a very long value where no length is defined (a defined maximum is boundary value analysis, so its tests are Detailed Test Cases, Ref 03); special characters (`' " < > & ; %`); Arabic and English mixed, emoji; pasted text with line breaks |
+| Numbers | zero; negative; decimal where whole numbers are expected; leading zeros; thousands separators; a non-number |
+| Dates and times | 29 February; today and the day boundaries; a past date where a future one is expected and the reverse; start after end; time-zone and daylight-saving change where several time zones are in scope |
+| Lists and choices | no selection; a value deactivated after it was used; the same value twice where uniqueness matters |
+| Files | empty file; wrong type renamed to an allowed extension; the same file twice; a file name with special characters |
+| Actions | double submit; back / refresh after submit; two users changing the same record; session expired mid-form; an action on a record another user just deleted or moved to another state |
+
+Only attacks that fit the field's type and the system's scope are tried — a list with no time zones gets no time-zone attack. Attacks that land in the same invalid partition (negative, decimal and a non-number in a whole-number field the source gives no range for) are one Additional Edge Case with one representative value (Ref 03, equivalence partitioning); different partitions or different outcomes stay separate. Fields handled by the same mechanism share one case, run on one field as the example (Ref 03 §7.1), not one per field.
+
+## 21.1.3 Defect Checklist (ISTQB CTFL v4.0.1 §4.4.3)
+
+When the user provides a defect checklist — defects found in earlier projects or releases, one item per line — walk it after §21.1.2: an item that applies to the analyzed system, is not already covered by a Detailed Test Case or an Additional Edge Case, and passes §21.2 becomes an Additional Edge Case (Reason for Recommendation starts `Checklist:` and quotes the item). An item that does not apply is skipped silently. Without a checklist this step is skipped; never invent one.
+
 ---
 
-## 21.2 Mandatory Recommended Test De-Duplication & Incremental Value Validation
+## 21.2 Mandatory Additional Edge Case De-Duplication & Incremental Value Validation
 
-Before accepting any Additional Recommended Test, compare it against all generated Source-Based Test Cases in `Detailed Test Cases`. This comparison is mandatory. A Recommended Test must not duplicate, restate, rename, broaden, split, or slightly reword an existing Source-Based Test Case, nor be a more detailed version of one without a distinct test objective.
+Before accepting any Additional Edge Case, compare it against all generated Source-Based Test Cases in `Detailed Test Cases`. This comparison is mandatory. An Additional Edge Case must not duplicate, restate, rename, broaden, split, or slightly reword an existing Source-Based Test Case, nor be a more detailed version of one without a distinct test objective.
 
 ### Mandatory Comparison Rules
 
@@ -168,13 +187,13 @@ Before accepting any Additional Recommended Test, compare it against all generat
 
 ### Incremental Coverage Rule
 
-A Recommended Test is valid only when:
+An Additional Edge Case is valid only when:
 
-Recommended Test Coverage = New, Materially Distinct, Independently Verifiable QA Coverage
+Additional Edge Case Coverage = New, Materially Distinct, Independently Verifiable QA Coverage
 
 If:
 
-Recommended Test Coverage ⊆ Existing Detailed Test Case Coverage
+Additional Edge Case Coverage ⊆ Existing Detailed Test Case Coverage
 
 then the recommendation must NOT be generated.
 
@@ -190,36 +209,36 @@ Include a recommendation only if it passes the rules above, is independently tes
 
 ## 21.3 Clear Separation from Source-Based Tests
 
-Additional recommended tests must be clearly distinguished from test cases derived directly from the source documents, and must not be mixed with documented business requirements, user stories, acceptance criteria, business rules, or explicit functional and non-functional requirements.
+Additional edge cases must be clearly distinguished from test cases derived directly from the source documents, and must not be mixed with documented business requirements, user stories, acceptance criteria, business rules, or explicit functional and non-functional requirements.
 
-Each recommended test must be clearly labeled as:
+Each additional edge case must be clearly labeled as:
 
-`Recommended Test — Not Explicitly Defined in Source`
+`Additional Edge Case — Not Explicitly Defined in Source`
 
 The recommendation must not imply that the proposed behavior is already approved, implemented, or documented.
 
 ---
 
-## 21.4 Recommended Test Documentation
+## 21.4 Additional Edge Case Documentation
 
-Each Additional Recommended Test must use the same detailed structure and execution-oriented level of detail as the source-based `Detailed Test Cases`.
+Each Additional Edge Case must use the same detailed structure and execution-oriented level of detail as the source-based `Detailed Test Cases`.
 
 **Structure resolution (V5.9).**
 
-- The `Recommended Tests` tab carries the **same fourteen fields, in the same order and under the same header names**, as `Detailed Test Cases` (Ref 04 Section 10), including the header `Test Case ID`. Differences in value only: `Main Test Scenario` holds the source-separation label below; `Test Case ID` holds the Recommendation ID with a `REC-` prefix (`REC-001`, `REC-UCAL-003`); `Test Type` may also be Security, Concurrency, Regression or UI; `Priority` is suggested from risk and business impact; `Requirement Traceability` names the related requirement, risk, gap, dependency, workflow, entity, or source context; `Status` is `Not Executed` unless actual execution evidence is provided, `N/A` with an `N/A Reason` only in an update (Ref 12).
-- The four recommendation-specific fields go in a companion tab named exactly `Recommended Tests Rationale`, keyed by `Recommendation ID` so each row maps to exactly one recommended test: `Source Status` (`Not Explicitly Defined in Source`), `Reason for Recommendation` (why the test adds meaningful QA value), `Potential Risk` (business, functional, technical, security, data, or operational impact if not tested), `Risk Level` (where determinable).
+- The `Additional Edge Cases` tab carries the **same fourteen fields, in the same order and under the same header names**, as `Detailed Test Cases` (Ref 04 Section 10), including the header `Test Case ID`. Differences in value only: `Main Test Scenario` holds the source-separation label below; `Test Case ID` holds the Recommendation ID with a `REC-` prefix (`REC-001`, `REC-UCAL-003`); `Test Type` may also be Security, Concurrency, Regression or UI; `Priority` is suggested from risk and business impact; `Requirement Traceability` names the related requirement, risk, gap, dependency, workflow, entity, or source context; `Status` is `Not Executed` unless actual execution evidence is provided, `N/A` with an `N/A Reason` only in an update (Ref 12).
+- The five recommendation-specific fields go in a companion tab named exactly `Additional Edge Cases Rationale`, keyed by `Recommendation ID` so each row maps to exactly one additional edge case: `Source Status` (`Not Explicitly Defined in Source`), `Reason for Recommendation` (why the test adds meaningful QA value), `Potential Risk` (business, functional, technical, security, data, or operational impact if not tested), `Risk Level` (where determinable), and `Quality Characteristic` — the ISO/IEC 25010 product quality characteristic the case tests (ISTQB CTFL v4.0.1 §2.2.1): `Functional Suitability`, `Performance Efficiency`, `Compatibility`, `Usability`, `Reliability`, `Security`, `Maintainability` or `Portability` (the ISO/IEC 25010:2023 names `Interaction Capability`, `Flexibility` and `Safety` are accepted too). It classifies the case; it never adds a threshold or target the source does not give (Ref 02).
 
-`Source Status` does not replace the source-separation label. That label — `Recommended Test — Not Explicitly Defined in Source` — stays in the `Main Test Scenario` field of the `Recommended Tests` tab, as required by `SKILL.md`, `references/04-tc-format-and-quality.md`, and the Condition Decision Matrix in `references/09-decisions-and-reconciliation.md` Section 1.1.
+`Source Status` does not replace the source-separation label. That label — `Additional Edge Case — Not Explicitly Defined in Source` — stays in the `Main Test Scenario` field of the `Additional Edge Cases` tab, as required by `SKILL.md`, `references/04-tc-format-and-quality.md`, and the Condition Decision Matrix in `references/09-decisions-and-reconciliation.md` Section 1.1.
 
-Do not use a separate high-level `Recommended Test` description field. Where a field is not applicable, use an explicit value such as `N/A` rather than silently omitting the field.
+Do not use a separate high-level `Additional Edge Case` description field. Where a field is not applicable, use an explicit value such as `N/A` rather than silently omitting the field.
 
-### Recommended Test Quality Rules
+### Additional Edge Case Quality Rules
 
-Recommended Tests follow the same quality standards as `Detailed Test Cases` (Ref 04) and must contain enough execution detail for a QA Engineer to execute them independently; being a recommendation does not justify a high-level test idea. If the expected behavior is not documented in the source, do not invent a confirmed system behavior; state:
+Additional Edge Cases follow the same quality standards as `Detailed Test Cases` (Ref 04) and must contain enough execution detail for a QA Engineer to execute them independently; being a recommendation does not justify a high-level test idea. If the expected behavior is not documented in the source, do not invent a confirmed system behavior; state:
 
 `The expected behavior requires confirmation from the Business/Product Owner or relevant stakeholder.`
 
-A Recommended Test must never be presented as a documented requirement, confirmed business rule, approved acceptance criterion, or confirmed system behavior.
+An Additional Edge Case must never be presented as a documented requirement, confirmed business rule, approved acceptance criterion, or confirmed system behavior.
 
 ---
 
@@ -242,13 +261,23 @@ Do not invent requirements, business rules, validations, expected behavior, work
 
 ## 21.7 Traceability Rules
 
-Recommended tests may reference a related requirement or functional area for context, but the requirement must not be presented as evidence that the recommended behavior is required; traceability must distinguish the documented source requirement from the QA recommendation; and undocumented acceptance criteria or business rules must not be assigned to the source requirement. Trace each recommendation to the specific risk, gap, dependency, workflow, entity, scenario, or coverage limitation that triggered it.
+Additional edge cases may reference a related requirement or functional area for context, but the requirement must not be presented as evidence that the recommended behavior is required; traceability must distinguish the documented source requirement from the QA recommendation; and undocumented acceptance criteria or business rules must not be assigned to the source requirement. Trace each recommendation to the specific risk, gap, dependency, workflow, entity, scenario, or coverage limitation that triggered it.
 
 ---
 
 ## 21.8 Final Recommendation Rule
 
-Additional recommended tests are QA recommendations, not documented requirements: they never modify or reinterpret documented requirements, add acceptance criteria, or assume an undefined expected result. The final Recommended Tests output must contain only incremental QA coverage that is not already adequately represented in the `Detailed Test Cases` output; a recommendation is not included merely because the RA or a source document mentions the behavior. Always report the result of the mandatory recommendation review (§21).
+Additional edge cases are QA recommendations, not documented requirements: they never modify or reinterpret documented requirements, add acceptance criteria, or assume an undefined expected result. The final Additional Edge Cases output must contain only incremental QA coverage that is not already adequately represented in the `Detailed Test Cases` output; a recommendation is not included merely because the RA or a source document mentions the behavior. Always report the result of the mandatory recommendation review (§21).
+
+## 21.9 Exploratory Charters (ISTQB CTFL v4.0.1 §4.4.2)
+
+An Additional Edge Case states the outcome to observe and asks the BA to confirm it. Some risky areas have no outcome that can be proposed at all — the source says nothing about how the area behaves, and the open question is wide (several stages, several roles, several ways to fail). Writing scripted steps there would invent behavior; such an area gets an **exploratory charter** instead: a time-boxed session in which the tester designs and runs tests while learning the area, and reports what was found.
+
+- **One place per condition.** A condition with a proposable outcome is an Additional Edge Case, never also a charter; a charter covers what no Additional Edge Case or Detailed Test Case covers. §21.2 applies to charters too. Word its `to discover` part so it leaves out what those cases already test (a charter on a check-out lock does not repeat the simultaneous check-out case).
+- **Tab** `Exploratory Charters`, only when there is at least one; tests.json key `charters`. Fields: `Charter ID` (`EXP-001`…, one sequence), `Module`, `Charter` — one sentence: `Explore <target> with <resources> to discover <information>` (target: the area or feature; resources: the data, roles, tools or attack of §21.1.2 used; information: the risk to find), `Requirement Traceability` (the requirement, finding, risk or workflow that triggered it), `Priority` (P1–P3, as Ref 04 §10), `Timebox (min)` (a whole number, usually 30–90), `Status` (`Not Executed`).
+- **Not tests.** Charters are not counted as test cases, never cover an RTM row, and are not converted to agentex specs. Their findings come back as defects, new Detailed Test Cases, or BA questions.
+- Keep them few: a charter per high-risk area whose behavior is undefined, not one per field.
+- **Updates (Ref 11, Ref 12).** As with every other ID, a Charter ID is never deleted or renumbered. When a BA answer or a new source version defines the area, write its Detailed Test Cases or Additional Edge Cases and set the charter's `Status` to `N/A` with an `N/A Reason` (`defined by BA answer to <ID>: see TC-…`); an area the new version removes is `N/A` the same way. New charters take the next number.
 
 ---
 
@@ -284,7 +313,7 @@ Before producing the final test output, check that:
 3. Suite: no duplicate test cases; all Test Case IDs are unique, stable, and consistent; test design techniques suit the requirement characteristics.
 4. Scope of techniques: positive and negative coverage are appropriate; boundary testing only where defined constraints or limits exist; role-based testing only where roles and permissions are defined; dependencies and integration scenarios covered where applicable; the E2E flow is supported by documented requirements.
 5. Reporting: ambiguities and clarifications are explicitly identified; no execution results, pass/fail outcomes, or actual results are fabricated; statistics are calculated from the generated test cases, not estimated, and the coverage percentage is mathematically correct.
-6. Recommendations: the mandatory QA recommendation review has been performed; source-based and recommended tests are clearly and consistently distinguished; each recommended test provides identifiable QA value beyond the source-based coverage; if none is generated, the output explicitly says the review found no meaningful additional tests.
+6. Recommendations: the mandatory QA recommendation review has been performed; source-based and additional edge cases are clearly and consistently distinguished; each additional edge case provides identifiable QA value beyond the source-based coverage; if none is generated, the output explicitly says the review found no meaningful additional tests.
 7. Workbook: the Requirement Analysis is not modified unless explicitly requested; the test cases are added as tabs in the same Requirement Analysis workbook, where applicable.
 
 ### Final Internal Validation Checklist
@@ -303,7 +332,7 @@ Provide a concise final summary that answers: how many Main Test Scenarios were 
 
 ## 25.0 Output Contract & Post-Generation Reconciliation
 
-Before generating any Excel deliverable, create the internal Output Contract (`references/07-execution-control-and-compliance.md` Section 33.10); the authoritative Excel structures in Sections 25.1–25.3 must be followed. After generating the workbook, perform the Post-Generation Reconciliation (Section 33.12) on the actual generated workbook: required tabs, columns, content, ordering, traceability, statistics, Recommended Tests, and preservation of the existing Requirement Analysis workbook where applicable. Do not deliver the workbook if reconciliation fails.
+Before generating any Excel deliverable, create the internal Output Contract (`references/07-execution-control-and-compliance.md` Section 33.10); the authoritative Excel structures in Sections 25.1–25.3 must be followed. After generating the workbook, perform the Post-Generation Reconciliation (Section 33.12) on the actual generated workbook: required tabs, columns, content, ordering, traceability, statistics, Additional Edge Cases, and preservation of the existing Requirement Analysis workbook where applicable. Do not deliver the workbook if reconciliation fails.
 
 # 25. Excel Workbook Integration
 
@@ -317,8 +346,8 @@ When an Excel Requirement Analysis workbook is provided or already exists:
 
 1. Use the existing Requirement Analysis workbook; do not create a separate Test Case workbook.
 2. Preserve all existing Requirement Analysis tabs and content. Do not overwrite or modify the original Requirement Analysis data unless explicitly requested.
-3. Add exactly the tabs in the table below (`Detailed Test Cases` for the source-based test cases, `Recommended Tests` when applicable, the RTM and the other tabs listed).
-4. Preserve existing IDs, terminology, formatting, and traceability wherever possible, and maintain traceability between the Requirement Analysis outputs, source-based test cases, and recommended tests.
+3. Add exactly the tabs in the table below (`Detailed Test Cases` for the source-based test cases, `Additional Edge Cases` when applicable, the RTM and the other tabs listed).
+4. Preserve existing IDs, terminology, formatting, and traceability wherever possible, and maintain traceability between the Requirement Analysis outputs, source-based test cases, and additional edge cases.
 5. Update the workbook title to indicate that it contains both the Requirement Analysis and Test Cases: add `and Test Cases`.
 
 ### Workbook structure on an RA workbook (V6.6, owner decision)
@@ -328,7 +357,8 @@ The RA workbook already carries the scenarios, E2E flows, entity relationships, 
 | Tab | Holds |
 |---|---|
 | `Detailed Test Cases` | every source-based test case, including the E2E test cases (module `End-to-End Flows`, Main Test Scenario = the RA flow, e.g. `E2E-01 / Happy path …`) |
-| `Recommended Tests` + `Recommended Tests Rationale` | when there are recommendations |
+| `Additional Edge Cases` + `Additional Edge Cases Rationale` | when there are recommendations |
+| `Exploratory Charters` | when there are charters (§21.9) |
 | `RTM` | one row per RA requirement (and per use case / story) — for a run on part of the source, the requested part's requirements plus `dependency only:` rows (Ref 10 §34.5) — with `Readiness (RA)`, `Blocking Findings` and `Coverage Note`. The Coverage Note says what is not covered and why for every Partially Covered or Not Covered row; an RA E2E flow that is not written as an E2E test case gets its own RTM row (flow ID, Coverage Status, the reason), and so does a gap that is not about one requirement — a dependency (`DEP-07`), a workflow state (`WF-01 Returned`) or a scope-level finding (`GAP-002`) — with that ID as `Requirement ID`. A use-case or story row that is only partly covered through its ACs says so ("partly covered through its ACs — see UC003-AC rows"). An RA requirement that is `Not Covered` has no designable test (Ref 09 §1.7), so its Coverage Note starts with that state — `UNDEFINED:`, `BLOCKED:` or `N/A:` — then the reason; a test written elsewhere that covers it is linked by its traceability instead |
 | `TC Clarifications` | only when test design found a finding the RA does not have — new findings only, in the RA's finding format, with IDs `TCQ-001`, `TCQ-002`… (the one prefix the generator uses); RA findings are referenced by their IDs in the test cases and the RTM, never copied |
 | `Test Statistics` | computed by the builder |
@@ -346,10 +376,11 @@ When no Requirement Analysis workbook is provided, available, or generated:
 3. Name it from the source BRD, project, module, or requested scope (§31 *Workbook Title*).
 4. Create a tab named exactly `Detailed Test Cases`.
 5. Place all source-based Detailed Test Cases in it.
-6. Create a separate tab named exactly `Recommended Tests` when applicable.
+6. Create a separate tab named exactly `Additional Edge Cases` when applicable.
 7. Tab applicability (V5.9):
    - `Detailed Test Cases` and `RTM` are **always required** (the RTM is mandated by Section 13 for every run).
-   - `Recommended Tests` and `Recommended Tests Rationale` are required **only when at least one recommendation exists**. When none do, omit both tabs and state `No additional recommended tests identified after QA risk and coverage review.` in the narrative output. The review is always mandatory; the tab is not.
+   - `Exploratory Charters` only when there is at least one charter (§21.9).
+   - `Additional Edge Cases` and `Additional Edge Cases Rationale` are required **only when at least one recommendation exists**. When none do, omit both tabs and state `No additional edge cases identified after QA risk and coverage review.` in the narrative output. The review is always mandatory; the tab is not.
    - `Test Statistics` is computed by the builder; the other tabs follow the input size (§25.2.1).
 8. Maintain the table structure defined in `references/04-tc-format-and-quality.md` (Section 10 — Test Case Structure).
 9. Maintain full traceability to the documented source requirements and the Unified Requirement Baseline.
@@ -359,7 +390,7 @@ When no Requirement Analysis workbook is provided, available, or generated:
 
 `map_source.py` prints a size class. The rules and the quality bar are the same at every size; what changes is how the work is batched and how much reporting surrounds the test cases.
 
-**Small** (size class `small`, or a few pasted stories): one pass, one `work/tests.json`. The workbook carries `Detailed Test Cases`, `Recommended Tests` and `Recommended Tests Rationale` (when there are recommendations), `RTM`, `Coverage Gaps`, `Ambiguities`, and `E2E Scenarios` only when the stories describe a flow; `Test Statistics` is computed by the builder. The Test Scenario Diagram, Entity & Business Relationship Diagram, QA Dashboard and Risk-Based Prioritization (Ref 05 §14, §15, §17, §18) are given as a few lines in the chat summary instead of workbook tabs. The Mandatory Recommended Tests review (Core Rule 8) and every gap and ambiguity are never skipped.
+**Small** (size class `small`, or a few pasted stories): one pass, one `work/tests.json`. The workbook carries `Detailed Test Cases`, `Additional Edge Cases` and `Additional Edge Cases Rationale` (when there are recommendations), `Exploratory Charters` (when there are charters), `RTM`, `Coverage Gaps`, `Ambiguities`, and `E2E Scenarios` only when the stories describe a flow; `Test Statistics` is computed by the builder. The Test Scenario Diagram, Entity & Business Relationship Diagram, QA Dashboard and Risk-Based Prioritization (Ref 05 §14, §15, §17, §18) are given as a few lines in the chat summary instead of workbook tabs. The Mandatory Additional Edge Cases review (Core Rule 8) and every gap and ambiguity are never skipped.
 
 **Medium**: as defined in the workflow, one `work/tests.json` or one fragment per module.
 
@@ -374,15 +405,15 @@ When no Requirement Analysis workbook is provided, available, or generated:
 Regardless of whether an existing Requirement Analysis workbook is available:
 
 1. `Detailed Test Cases` contains only source-based test cases from documented requirements and the validated Unified Requirement Baseline.
-2. `Recommended Tests` contains only recommendations generated under Section 21.
-3. Do not mix Recommended Tests with source-based test cases.
-4. Do not duplicate in `Recommended Tests` what the Detailed Test Cases already cover.
+2. `Additional Edge Cases` contains only recommendations generated under Section 21.
+3. Do not mix Additional Edge Cases with source-based test cases.
+4. Do not duplicate in `Additional Edge Cases` what the Detailed Test Cases already cover.
 5. Keep traceability between requirements, Main Test Scenarios, and source-based test cases.
 6. Keep the ordering and grouping rules of Section 6.
 7. Both tabs use the same core structure of `# 10. Test Case Structure`.
-8. Do not create or move source-based test cases to `Recommended Tests` merely because risk or QA best practice could also justify them.
-9. Source-supported regression coverage of existing functionality impacted by a new or changed requirement belongs in `Detailed Test Cases`; it must not be downgraded to `Recommended Tests` merely because the behavior existed before the change.
-10. A Recommended Test is a meaningful condition no Detailed Test Case already covers.
+8. Do not create or move source-based test cases to `Additional Edge Cases` merely because risk or QA best practice could also justify them.
+9. Source-supported regression coverage of existing functionality impacted by a new or changed requirement belongs in `Detailed Test Cases`; it must not be downgraded to `Additional Edge Cases` merely because the behavior existed before the change.
+10. An Additional Edge Case is a meaningful condition no Detailed Test Case already covers.
 
 Do not create unnecessary tabs.
 
@@ -420,9 +451,9 @@ At module level: the highest-risk areas and the reason each is high-risk, with t
 
 ## L. Coverage Gaps
 
-## M. Additional Recommended Tests
+## M. Additional Edge Cases
 
-Always include the result of the mandatory QA recommendation review: the recommendations in the §21.4 structure, or `No additional recommended tests identified after QA risk and coverage review.`
+Always include the result of the mandatory QA recommendation review: the recommendations in the §21.4 structure, or `No additional edge cases identified after QA risk and coverage review.`
 
 ## N. Ambiguities & Clarifications Required
 
@@ -469,15 +500,15 @@ The tab set, title and RTM rules with an RA workbook: §25.1. Without one: §25.
 
 ## Mandatory Excel Rules
 
-§25.3 applies, plus: before adding any Recommended Test, compare it against the generated `Detailed Test Cases` and reject it if the same business behavior, risk, condition, action, or test objective is already meaningfully covered (§21.2); preserve requirement, scenario, and business-rule traceability.
+§25.3 applies, plus: before adding any Additional Edge Case, compare it against the generated `Detailed Test Cases` and reject it if the same business behavior, risk, condition, action, or test objective is already meaningfully covered (§21.2); preserve requirement, scenario, and business-rule traceability.
 
 ---
 
-## Recommended Tests Excel Structure
+## Additional Edge Cases Excel Structure
 
-The `Recommended Tests` tab uses the same core, execution-oriented columns as `Detailed Test Cases` (the table above) — never a simplified recommendation-only structure.
+The `Additional Edge Cases` tab uses the same core, execution-oriented columns as `Detailed Test Cases` (the table above) — never a simplified recommendation-only structure.
 
-**Corrected (V5.11).** `Recommendation ID` does **not** replace the `Test Case ID` header in the `Recommended Tests` tab; what distinguishes a recommendation is the **value**, which carries a `REC-` prefix. `Recommendation ID` is the header in the `Recommended Tests Rationale` tab (§21.4).
+**Corrected (V5.11).** `Recommendation ID` does **not** replace the `Test Case ID` header in the `Additional Edge Cases` tab; what distinguishes a recommendation is the **value**, which carries a `REC-` prefix. `Recommendation ID` is the header in the `Additional Edge Cases Rationale` tab (§21.4).
 
 ---
 

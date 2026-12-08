@@ -55,7 +55,7 @@ The existing Main Test Scenarios tab is the baseline: Requirement Analysis → M
 
 Pattern: `TC-[Module]-[SEQUENTIAL NUMBER]` — e.g. `TC-COURSE-001`, `TC-COURSE-002`, `TC-Student-003`, `TC-Student-004`, `TC-Resources-005`.
 
-Unique — no two test cases share an ID. Do not restart or reset the Sequential Number when the Module changes: the number continues from the last number of the previous module, so every number is unique across the suite and the last number equals the test case count. The `Recommended Tests` tab keeps its own sequence (`REC-001`, `REC-002`, …), continuous in the same way.
+Unique — no two test cases share an ID. Do not restart or reset the Sequential Number when the Module changes: the number continues from the last number of the previous module, so every number is unique across the suite and the last number equals the test case count. The `Additional Edge Cases` tab keeps its own sequence (`REC-001`, `REC-002`, …), continuous in the same way.
 
 **Test Case Title**
 
@@ -236,7 +236,7 @@ Every source-based test case must trace to at least one documented source item o
 
 Do not create, modify, normalize, or invent requirement identifiers.
 
-A test case without sufficient source support must not be presented as source-based: a test from QA risk or professional judgment is classified and reported under the Recommended Tests rules.
+A test case without sufficient source support must not be presented as source-based: a test from QA risk or professional judgment is classified and reported under the Additional Edge Cases rules.
 
 **Priority Candidate**
 
@@ -298,7 +298,7 @@ Set `Status` to `Not Executed` for every generated test case. The one exception 
 
 This skill never runs the system under test, so no generated row can carry a result. Write `Pass`, `Fail`, `Blocked`, or any other execution outcome only when the user supplies real execution evidence and explicitly asks for it to be recorded. This is the field-level expression of Core Rule 4 (`No execution results`).
 
-The rule applies to both the `Detailed Test Cases` and the `Recommended Tests` tabs, matching the Recommended Tests field rule in `references/05-output-and-reporting.md` (Section 21.4).
+The rule applies to both the `Detailed Test Cases` and the `Additional Edge Cases` tabs, matching the Additional Edge Cases field rule in `references/05-output-and-reporting.md` (Section 21.4).
 
 An empty `Status` cell is also a defect: the column is mandatory, so a blank value fails the field-level integrity check in `references/09-decisions-and-reconciliation.md` (§2.3).
 
@@ -309,7 +309,7 @@ Every generated test case must satisfy the following quality criteria (the field
 ### 11.1 Atomicity and Objective
 
 * Test **one clear, atomic, and independently verifiable behavior or condition**, with one primary objective.
-* Conditions that differ in partition or boundary point of the same input, that carry an invalid partition, that start from a different state, run as a different role or group, need different preconditions or a separate run, or lead to different decision outcomes are separate test cases; valid partitions of different inputs may share one positive test (Each Choice) and one test may chain several valid transitions (owner decision, 2026-11-30, ISTQB FL v4.0.1 §4.2.1, §4.2.4) — including normal valid vs boundary conditions, and different boundary points such as minimum and maximum. Outcomes of one action run once are verification points of one test case, even when each can fail on its own; options sharing one mechanism (Ref 03 §7.1) and omitted optional fields are data rows of one test; one violation per negative test (§12.3, owner decision, 2026-11-30).
+* Conditions that differ in partition or boundary point of the same input, that carry an invalid partition, that start from a different state, run as a different role or group, need different preconditions or a separate run, or lead to different decision outcomes are separate test cases; valid partitions of different inputs may share one positive test (Each Choice) and one test may chain several valid transitions (owner decision, 2026-11-30, ISTQB FL v4.0.1 §4.2.1, §4.2.4) — including normal valid vs boundary conditions, and different boundary points such as minimum and maximum. Outcomes of one action run once are verification points of one test case, even when each can fail on its own; options sharing one mechanism (Ref 03 §7.1) and omitted optional fields are data rows of one test; one violation per execution (§12.3, owner decision, 2026-11-30).
 
 ### 11.2 Preconditions
 
@@ -345,7 +345,7 @@ Every source-based test case must be supported by the source documents and/or th
 
 A valuable scenario not explicitly defined but recommended from a QA perspective is classified as:
 
-**Recommended Test — Not Explicitly Defined in Source**
+**Additional Edge Case — Not Explicitly Defined in Source**
 
 and never presented as documented business behavior.
 
@@ -381,7 +381,7 @@ Merge test cases only when they validate the **same atomic behavior**, under mat
 
 The outcomes of **one action, run once with the same data, role and state**, are **verification points of one test case**: each is a step-referenced expected result (`Step N: …`, §10 Expected Result), and a failing point is named in its defect. The routing of a submitted request, the date the submit stamps, the mail it sends and the confirmation it shows are four points of the submit test, not four tests.
 
-**What splits a test (owner decision, 2026-11-30, ISTQB FL v4.0.1 §4.2.1, §4.2.4).** Valid partitions of different inputs may share one positive test (Each Choice coverage, §4.2.1), and one test may chain several valid transitions (§4.2.4: "One test case may, and usually will, cover several transitions"). Split into separate test cases only for: a different partition of the same input (each boundary point too, Ref 02 principle 11); an invalid partition; a different decision outcome (accepted versus rejected, routed to A versus B); a different starting state; a different role or group (Ref 03 Permission & Authorization Testing); outcomes that need different preconditions or a separate run (another clock, a second record, a timer, another session). Each invalid input or violated rule is its own test, one invalid partition per test: a negative test never carries two violations, since the first refusal hides the second.
+**What splits a test (owner decision, 2026-11-30, ISTQB FL v4.0.1 §4.2.1, §4.2.4).** Valid partitions of different inputs may share one positive test (Each Choice coverage, §4.2.1), and one test may chain several valid transitions (§4.2.4: "One test case may, and usually will, cover several transitions"). Split into separate test cases only for: a different partition of the same input (each boundary point too, Ref 02 principle 11); an invalid partition; a different decision outcome (accepted versus rejected, routed to A versus B); a different starting state; a different role or group (Ref 03 Permission & Authorization Testing); outcomes that need different preconditions or a separate run (another clock, a second record, a timer, another session). Each invalid input or violated rule is its own test, one invalid partition per test: an execution never carries two violations, since the first refusal hides the second (empty mandatory fields: Ref 03 Mandatory and Unique Fields).
 
 Two variations are data rows of one test, not splits: options sharing one mechanism (Ref 03 §7.1), tested with one representative option, and omitted optional fields (Ref 03 §8 Positive Testing), a Test Data variant or step of the positive test.
 
@@ -394,7 +394,7 @@ Example: `Verify that a Semester date is accepted when it is within or equal to 
 **System-filled fields.** One action that fills several fields — a selection that auto-populates, default values on a new form, a copy from another record or template, values the system stamps on save — is one test case per action and source: the Expected Result lists each field with its expected value, one per line, each in `Step N:` form for the step that fills it (`Step 2: Brand: Acme, as on [ITEM-A].`). The source is where the values are read from (the selected record, the template, the user session, the system clock); when the requirement does not name a field's source, it is the action's source.
 - A field with a rule of its own — read-only, validated, calculated (a value the source says is computed — a valuation, total or conversion — not merely read), a generated number with a format, sequence or uniqueness rule, or filled from a different source — follows §12.3 (aligned 2026-11-30): fields produced by the same action in the same run are verification points of that action's test, each its own `Step N:` line (the computed total, the generated number's format, the read-only state shown after the fill); a check that needs its own data or run (an edit attempted on the read-only field, a sequence across two records, a year rollover, a source change) gets its own test case.
 - A field with an open finding stays in the main test, with the finding named as a GAP on its Expected Result line — whether the finding names the field or the whole requirement.
-- A field that is both filled and then entered or edited by the user: its fill is checked in the main test; its user checks (mandatory, editable, format) are user-entered checks, one test case per field.
+- A field that is both filled and then entered or edited by the user: its fill is checked in the main test; its user checks are user-entered checks (editable, format: one test case per field; mandatory: Ref 03 Mandatory and Unique Fields).
 
 Where the action is a selection or a copy, also cover what the happy path does not:
 - a different selection refreshes every filled field (a Detailed Test Case when the source says the selection fills them);
@@ -402,9 +402,9 @@ Where the action is a selection or a copy, also cover what the happy path does n
 - the source record is inactive or deleted (one test case each);
 - a filled field edited by the user, then the selection changed;
 - after save, whether the field follows later changes in its source or keeps the saved value.
-Where the source defines one of the last four, it is a Detailed Test Case. Where it does not: name the GAP in the Expected Result of a Detailed Test Case that already performs that step for this action (an inactive-record test of the same selection counts, whichever requirement it traces to); otherwise write a Recommended Test.
+Where the source defines one of the last four, it is a Detailed Test Case. Where it does not: name the GAP in the Expected Result of a Detailed Test Case that already performs that step for this action (an inactive-record test of the same selection counts, whichever requirement it traces to); otherwise write an Additional Edge Case.
 
-This was the first case of the Ref 04 §12.3 rule (owner decision, 2026-11-09; generalized in §12.3 on 2026-11-30): the fields are verification points of one behavior, not separate objectives, and a failing field is named in its defect. Fields the user enters are not grouped — a mandatory, format or length check stays one test case per field, since each needs its own data and run — the access-matrix rule (two tests per role per screen, Ref 01 §2.5.1) and the value-list rule (Ref 03 §7.11) apply as written there.
+This was the first case of the Ref 04 §12.3 rule (owner decision, 2026-11-09; generalized in §12.3 on 2026-11-30): the fields are verification points of one behavior, not separate objectives, and a failing field is named in its defect. Fields the user enters are not grouped — a format or length check stays one test case per field, since each needs its own data and run; empty mandatory fields are steps of one test (Ref 03 Mandatory and Unique Fields) — the access-matrix rule (two tests per role per screen, Ref 01 §2.5.1) and the value-list rule (Ref 03 §7.11) apply as written there.
 
 ## 12.4 Boundary Preservation Rule
 
