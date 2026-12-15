@@ -99,7 +99,8 @@ The Bug phase follows `references/phases.md` §5 instead of this section and §3
 
 ## 3. After every phase - stop
 
-Update `qa-run.md`, then reply briefly in the user's language:
+Update `qa-run.md` - the phase status, its version row, and the `Knowledge:` line
+(`references/project-knowledge.md` §3 step 1) - then reply briefly in the user's language:
 - phase done, artifact paths, the validator result line;
 - counts (requirements / findings, or tests / additional edge cases / charters) and the open
   questions for the BA (count and the top 3);

@@ -26,7 +26,12 @@
 `images/` and `embedded/` (those present) to `td/work/`, when the sources are the
 same files with the same fingerprints and both bundled skills' `scripts/map_source.py` are byte-identical
 (compare them). `map_source.py` then reuses the map when the generator runs it with the
-same options (pass the RA's `--pattern` options if it used any).
+same options. The RA records the `map_source.py` options it used on the `Map options:`
+line of `qa-run.md` (`--pattern "…"`, or `none`); the TD passes exactly those, in the
+same order, with the sources under the same file names. Without
+them the map does not match: `map_source.py` maps again, and the new map may differ from
+the RA's (other IDs). A reused map prints the report written when it was made, so its
+paths name `ra/work`; the files are in `td/work`.
 
 **Future phases (not enabled).** A new phase is one row here plus its handoff.
 Planned: Execution - `scripts/to_agentex.py` (in the generator) turns the tests
@@ -40,6 +45,7 @@ reports on the tracker.
 Request: <the user's words>
 Sources: BRD\<file>.docx (sha1 <first 12>)   (pasted text: pasted <timestamp>.md; tracker: Azure <N> rev <R> · sources/workitem-<N> rev<R>.md)
 Knowledge: project-knowledge/project-overview.md (sha1 …), decisions/general.md (sha1 …), decisions/<module>.md (sha1 …)
+Map options: --pattern "…"   (the RA's map_source.py options, or none)
 Skills: qa-requirements-analysis <fingerprint> · generator <fingerprint> · bug-report-writer <fingerprint>
 | Phase | Status | Artifacts | Validator |
 | RA | done 2026-12-01 | v1 | {"errors": 0 ...} |
@@ -50,6 +56,8 @@ Skills: qa-requirements-analysis <fingerprint> · generator <fingerprint> · bug
 | RA | v2 | 2026-12-03_10-15-03 | BA answers | ra/<workbook> v1 - BA answers.xlsx | ra/… v2 … |
 | TD | v1 | 2026-12-03_11-00-40 | first design, on RA v2 | ra/… v2 … | td/<workbook> v1 ….xlsx |
 Open for the BA: <n> (RA findings) / <n> (new TD clarifications, TCQ-)
+| Bug | Title | Severity | Observed | Written |
+| BUG-001 | <title> | High | ? | 2026-12-03 |
 (after the last enabled phase - Next: "run complete; BA answers: return the workbook and say continue")
 Next: TD with the RA - say "continue" (here or "qa-agent: continue <this folder>")
 ```
@@ -117,6 +125,8 @@ failure, in the folder of the run it belongs to (the story or document under tes
 - **Changes:** a correction is made in the file, with a line at its end
   `Changed <yyyy-mm-dd>: <what and why>`. When the title changes, the file is
   renamed to the new title (the `BUG-NNN` stays) and the bug list is updated.
-- `qa-run.md` keeps a `Bugs` table: `| BUG-NNN | title | severity | date |`.
+- `qa-run.md` keeps a `Bugs` table: `| BUG-NNN | title | severity | observed | written |` -
+  `observed` is the report's Date (the date the failure was seen; `?` while the report says `(specify date observed)`
+  ), `written` the date the report was written.
 - After a bug: show the report and its notes, the file path, and what needs
   confirming; there is no next phase to announce.
