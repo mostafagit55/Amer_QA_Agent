@@ -54,6 +54,7 @@ Always give the path of the source file.
 | You want | Write |
 |---|---|
 | Analysis **and** test cases | `Use the QA agent: Full QA for UC001 from BRD\file.docx` |
+| Analysis and test cases of an Azure DevOps story | `Use the QA agent: Full QA for story 1535` (see [Azure DevOps](#azure-devops)) |
 | Analysis only | `Use the QA agent: requirement analysis of BRD\file.docx` |
 | Test cases only | `Use the QA agent: test cases for UC002 from BRD\file.docx` |
 | Test cases from an existing RA | `Use the QA agent: test cases from <RA workbook>.xlsx and <Analysis Package>.json` |
@@ -62,7 +63,19 @@ Always give the path of the source file.
 
 You can also type `/qa-agent:qa-agent` followed by your request.
 
-**Sources it reads:** Word, PDF (including Arabic), Markdown, text pasted in the chat, and OpenAPI / Swagger files.
+**Sources it reads:** Word, PDF (including Arabic), Markdown, text pasted in the chat, OpenAPI / Swagger files, and Azure DevOps work items.
+
+### Azure DevOps
+The agent can read a work item straight from Azure DevOps (cloud or an on-premises server) — **read only, it never changes anything there**. It takes the story's description, acceptance criteria, other text fields and **comments**, plus its parent, related items, child items, linked test cases with their steps, Figma links and attachment names.
+
+Set it up once:
+1. In Azure DevOps: **User settings → Personal access tokens → New token**, scope **Work Items: Read** only.
+2. In PowerShell (any folder): `setx AZURE_DEVOPS_PAT "<your token>"`, then close and reopen VS Code / Claude Code. Never paste the token in the chat.
+3. The first time you name a story, the agent asks for your collection or organization URL and project, and saves them in `project-knowledge\tracker.json`.
+
+Then: `Use the QA agent: Full QA for story 1535`. The run folder is `qa-runs\US-1535\`; the story is saved there per revision (`sources\workitem-1535 rev6.md`). If someone edits the story in Azure later, the agent notices on `continue` and offers to analyse the new revision.
+
+> If your server uses `http` rather than `https`, the token travels unencrypted on the network — keep it read-only and short-lived.
 
 ---
 

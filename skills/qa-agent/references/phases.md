@@ -38,7 +38,7 @@ reports on the tracker.
 ```
 # QA run: <project> - <scope>
 Request: <the user's words>
-Sources: BRD\<file>.docx (sha1 <first 12>)   (pasted text: pasted <timestamp>.md)
+Sources: BRD\<file>.docx (sha1 <first 12>)   (pasted text: pasted <timestamp>.md; tracker: Azure <N> rev <R> · sources/workitem-<N> rev<R>.md)
 Knowledge: project-knowledge/project-overview.md (sha1 …), decisions/general.md (sha1 …), decisions/<module>.md (sha1 …)
 Skills: qa-requirements-analysis <fingerprint> · generator <fingerprint> · bug-report-writer <fingerprint>
 | Phase | Status | Artifacts | Validator |

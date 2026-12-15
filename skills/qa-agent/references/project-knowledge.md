@@ -90,7 +90,9 @@ Nothing is deleted.
    exist). On "continue", recompute them as with the sources: a changed or new
    decision file means known answers may differ - say so and ask whether to
    re-check the latest version (a new version, reason `project decisions
-   changed`).
+   changed`). A knowledge file the run itself writes or changes (the overview draft,
+   decisions added from BA answers) updates the `Knowledge:` line at once, so it is
+   not taken for an outside change later.
 2. **Run the phase** as usual. The skill writes its findings as it always does.
 3. **Known answers.** Before copying the phase's deliverables up, compare the
    open findings (RA: Coverage Gaps and Ambiguities; TD: TC Clarifications, or

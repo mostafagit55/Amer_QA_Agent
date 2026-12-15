@@ -45,7 +45,8 @@ starts only when the user says so.
    or modules in one request: propose one short name and let the user confirm it.
    Before creating a folder, look in the existing runs' `qa-run.md` for the same
    source or story; if one covers it, say which and ask whether to continue there.
-   The project's own files never mix with the run's: `ra/`, `td/`, `bugs/`.
+   The project's own files never mix with the run's: `ra/`, `td/`, `bugs/`, and
+   `sources/` for a work item read from the tracker.
    **The folder exists already** (the same story or document): continue in it - say
    so in one line ("found the run for US-1535, latest RA v2; continuing in it") and
    add a new version with its reason (`references/phases.md` §4). When nothing is
@@ -62,7 +63,8 @@ starts only when the user says so.
    (relative to the folder the run started from) and
    fingerprint (the same 12-character SHA-1 as above); the skills read it where it is.
    Text pasted in chat has no file: write it once to the run folder as
-   `pasted <timestamp>.md` (never overwritten) and record that.
+   `pasted <timestamp>.md` (never overwritten) and record that. A work item named by
+   its number is read from Azure DevOps into the run folder (`references/tracker.md`).
 5. **Project knowledge.** The project's `project-knowledge/` folder (overview and
    decisions, `references/project-knowledge.md`) is read before every phase and
    kept current after it.
@@ -72,7 +74,8 @@ starts only when the user says so.
 The Bug phase follows `references/phases.md` §5 instead of this section and §3.
 
 
-1. **On "continue", check the sources first.** Recompute each source's fingerprint;
+1. **On "continue", check the sources first.** Recompute each source's fingerprint
+   (a tracker work item: its revision, `references/tracker.md` §3);
    one that differs from `qa-run.md` (or a missing file) means the source changed:
    mark the phase `stopped source changed` in `qa-run.md`, say so and ask whether to
    run the new-version flow or stop. Never go on silently with a changed source.
