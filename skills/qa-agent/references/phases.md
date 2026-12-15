@@ -57,7 +57,7 @@ Skills: qa-requirements-analysis <fingerprint> · generator <fingerprint> · bug
 | TD | v1 | 2026-12-03_11-00-40 | first design, on RA v2 | ra/… v2 … | td/<workbook> v1 ….xlsx |
 Open for the BA: <n> (RA findings) / <n> (new TD clarifications, TCQ-)
 | Bug | Title | Severity | Observed | Written |
-| BUG-001 | <title> | High | ? | 2026-12-03 |
+| BUG-001 | <title> | Major | ? | 2026-12-03 |
 (after the last enabled phase - Next: "run complete; BA answers: return the workbook and say continue")
 Next: TD with the RA - say "continue" (here or "qa-agent: continue <this folder>")
 ```

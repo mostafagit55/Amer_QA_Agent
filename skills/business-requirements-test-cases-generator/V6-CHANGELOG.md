@@ -726,3 +726,12 @@ attempt-without-the-screen tests are unchanged.
 - Validator: the kind is one of the two; the confirmation sentence is on every
   Business decision and on no Implicit expectation. to_agentex.py: only a
   Business decision tells the tester to ask the BA before filing a bug.
+
+**Risk factors for test priority (owner decision 2026-12-15)**
+- Ref 05 §18 lists the factors by what they judge, CTAL-TA v4.0 §2.1 Risk Analysis's
+  five factors marked apart from ours: impact (frequency of use and criticality of the feature,
+  business objective, damage, legal/safety, data and downstream harm, security)
+  and likelihood (quality of the test basis, complexity, dependencies, change).
+  Usage frequency is never assumed. A broad high RA risk does not make every test
+  touching it P1. The P1-P3 levels stay in Ref 04 §10; Ref 02 principle 18 points
+  to §18 instead of its own list. From the US-1535 run: 10 of 12 tests were P1.

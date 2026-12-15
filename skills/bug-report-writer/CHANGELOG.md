@@ -1,5 +1,13 @@
 # Bug Report Writer — changelog
 
+## v2.1 (2026-12-15)
+
+Owner decisions 2026-12-15, with ISTQB CTAL-TA v4.0 added as a reference beside CTFL v4.0.1.
+
+- Severity: Critical / Major / Minor / Trivial (CTAL-TA v4.0 §5.3.2, severity-based classification example) - the harm only; Blocker (an urgency) is gone. Arabic/RTL: rated by the same definitions - Major / Minor / Trivial, Critical only when a core task cannot be done at all.
+- Priority: P0 (immediately: production down, testing stopped, release blocked) / P1 (before this release) / P2 (this release if time allows, else the next) / P3 (when possible).
+- The Severity and Priority cells hold the value only; their reasons go in the notes after the table.
+
 ## v2 (2026-12-15)
 
 Aligned with the ISTQB defect report (CTFL v4.0.1 §5.5), owner decisions 2026-12-15.

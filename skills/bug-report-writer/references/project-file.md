@@ -15,7 +15,8 @@ Default build:      (the build under test, if fixed for a cycle)
 Created By:         Ahmed (QA Engineer)
 Bug ID mode:        manual
 Last Bug ID:        Bug-041
-Severity scale:     Blocker / High / Medium / Low     (only if the project uses another one)
+Severity scale:     Critical / Major / Minor / Trivial   (only if the project uses another one)
+Priority scale:     P0 / P1 / P2 / P3                    (only if the project uses another one)
 Users' language:    Arabic (RTL)                        (decides how localization defects are rated)
 Columns:            (only if the team's sheet or tracker uses other columns, in its order)
 ```

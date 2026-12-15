@@ -82,13 +82,16 @@ Do not create execution metrics such as Pass Rate, Fail Rate, or Defect Density 
 
 # 18. Risk-Based Prioritization
 
-Assign Priority to each test case based on the business impact described or implied by the requirements and validated through the Requirement Analysis.
+Assign Priority to each test case from the risk level of the behavior it covers, judged from the requirements and validated through the Requirement Analysis.
 
 ### Risk Assessment Criteria
 
-Weigh the applicable factors: business, failure, data integrity, integration, security or permission, and downstream impact; criticality of the rule; workflow complexity; dependency risk; financial, academic, operational, or regulatory impact.
+The risk level is likelihood × impact (owner decision, 2026-11-30, ISTQB FL v4.0.1 §5.2.3). Judge each from the applicable factors below (owner decision, 2026-12-15). ISTQB CTAL-TA v4.0 §2.1 Risk Analysis names five factors for the test analyst - frequency of use and criticality of the affected features; criticality of the affected business objectives; financial, environmental and reputational damage; quality of the test basis; legal or safety needs - without sorting them; the sorting and the factors marked *(ours)* are this skill's:
 
-Priority must not be assigned based solely on the number of test steps or the perceived complexity of the test case. Use the factors to judge two things, the likelihood of failure and its impact, and decide on the risk level = likelihood × impact (owner decision, 2026-11-30, ISTQB FL v4.0.1 §5.2.3); a security or permission factor raises priority through that risk level, not by itself.
+- **Impact** — the frequency of use and criticality of the affected feature; the criticality of the affected business objective; financial, environmental, reputational, operational or academic damage; legal, regulatory or safety needs; harm to data integrity and to the systems or steps downstream *(ours)*; a security or permission breach *(ours)*.
+- **Likelihood** — the quality of the test basis for this behavior (open findings, ambiguity, missing definitions make a failure more likely); the complexity of the rule or workflow *(ours)*; dependencies and integrations it relies on *(ours)*; new or changed behavior *(ours)*.
+
+How often a feature is used is rarely in the source: never assume it. Use what the source, the RA or the user states; without it, judge impact from the other factors. Priority must not be assigned based solely on the number of test steps or the perceived complexity of the test case, and no factor sets a priority by itself - a security or permission factor raises priority through the risk level. A broad risk the RA rates high (for example access control) does not make every test that touches it P1: each test takes the risk level of the behavior it covers. Tests of the partitions of one rule share the rule's risk level, unless something applies to one partition only (an open finding on that value, a value the source or an existing test singles out) - then that test's likelihood differs and its priority may too.
 
 The priority levels themselves are defined in one place only: `references/04-tc-format-and-quality.md` Section 10, *Priority Assignment Rules*. Use the risk factors above as inputs to that decision, not as a second definition. (This section once restated P1-P3 with a broader P1; across two runs of the same BRD 37 test cases changed priority and the P1 share moved from 29% to 50%.)
 

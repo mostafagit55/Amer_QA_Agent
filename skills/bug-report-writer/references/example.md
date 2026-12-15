@@ -13,8 +13,8 @@ Project context (from the project file): project Shop Portal, Web, modules Order
 | Bug ID | Bug-042 |
 | Title | Two orders are created when "Save" is double-clicked on the Add Order screen |
 | Module | Orders |
-| Severity | High — a duplicate order is created from one submission, so order data is wrong and the order can be processed twice. |
-| Priority | P2 — an ordinary double click on Save in the order flow triggers it; raise to P1 if duplicates already reach fulfilment. |
+| Severity | Major |
+| Priority | P2 |
 | Status | New / Open |
 | Role | Sales Agent |
 | Environment | Staging · Build (specify build) · Chrome (specify version) / (specify OS) |
@@ -29,6 +29,8 @@ Project context (from the project file): project Shop Portal, Web, modules Order
 
 ## Notes (in the user's language)
 
+- Severity Major: one submission creates a second order, so order data is wrong; ordering itself still works (click once).
+- Priority P2: an ordinary double click on Save triggers it; raise to P1 if duplicate orders already reach fulfilment.
 - Needs confirming: the build number, the Chrome version and OS, the date observed, and the requirement the test case traces to.
 - Likely cause (informational, not part of the bug): the Save button stays active while the first request is in progress.
 - Retest the same on Edit Order, where the same pattern is likely.
@@ -38,4 +40,4 @@ Project context (from the project file): project Shop Portal, Web, modules Order
 - Every value comes from the user's message or the project file; what is missing is a placeholder, never a guess: build, browser version, date, requirement ID.
 - One action per step; the steps say where, what and with which data, and end with the reproducibility the user reported.
 - The Actual Result starts with its kind ("Wrong data") and does not repeat the Expected Result.
-- Severity and priority each carry their reason, and the reason uses only what is known.
+- The Severity and Priority cells hold the value only; their reasons are in the notes and use only what is known.

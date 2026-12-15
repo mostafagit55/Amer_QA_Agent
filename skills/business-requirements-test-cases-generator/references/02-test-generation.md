@@ -69,7 +69,7 @@ Do not generate source-based non-functional test cases (performance, load, scala
     When a documented requirement affects another module, entity, workflow, configuration, or process, cover that dependency. Do not invent dependencies the sources do not support.
 
 18. **Apply Risk-Based Test Design**
-    Prioritize coverage by business impact, data integrity, critical business rules, workflow complexity, dependency and integration risk, security and permission impact, likelihood of failure, and downstream impact.
+    Prioritize coverage by risk level - likelihood × impact, judged from the factors in Ref 05 §18.
 
 19. **Design for Execution and Automation Readiness**
     Another QA Engineer must be able to execute each test manually or automate it (Selenium, Playwright, or similar).
