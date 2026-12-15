@@ -6,7 +6,7 @@ Run after any change to the skills, from anywhere:
 - source: the working folders in the Prompts&Skills workspace; where they are missing
   (another machine), or with --from-synced, the copies synced from claude.ai
   (~/.claude/skills/synced/*/<name>/);
-- copies both skills into qa-agent/skills/<name>/ (whole folder,
+- copies the skills into qa-agent/skills/<name>/ (whole folder,
   no __pycache__), then checks every file is byte-identical to its source; it never
   deletes - a file the source dropped is reported for removal by hand;
 - writes each skill's changelog fingerprint into the table in skills/qa-agent/SKILL.md
@@ -30,6 +30,7 @@ SKILLS = {
     "qa-requirements-analysis": (WORKSPACE / "Requirements Analysis" / "qa-requirements-analysis", "CHANGELOG.md"),
     "business-requirements-test-cases-generator": (
         WORKSPACE / "Test cases Generator" / "business-requirements-test-cases-generator", "V6-CHANGELOG.md"),
+    "bug-report-writer": (WORKSPACE / "Bug Report Writer" / "bug-report-writer", "CHANGELOG.md"),
 }
 INSTALLED = Path.home() / ".claude" / "skills" / "qa-agent"
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc")

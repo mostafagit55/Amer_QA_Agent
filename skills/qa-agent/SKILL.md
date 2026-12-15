@@ -1,6 +1,6 @@
 ---
 name: qa-agent
-description: QA Agent that runs the QA process phase by phase with the existing skills - requirement analysis (qa-requirements-analysis), then test design (business-requirements-test-cases-generator) - stopping after every phase for the user's go-ahead. Use when the user asks for the QA agent ("استخدم الـ QA agent", "qa-agent"), a full QA pass ("Full QA", "analyze the BRD and write the test cases", "حلل واعمل تستات"), or to continue a QA run to its next phase.
+description: QA Agent that runs the QA process phase by phase with the existing skills - requirement analysis (qa-requirements-analysis), then test design (business-requirements-test-cases-generator) - stopping after every phase for the user's go-ahead, and writes bug reports (bug-report-writer) for failures found while testing. Use when the user asks for the QA agent ("استخدم الـ QA agent", "qa-agent"), a full QA pass ("Full QA", "analyze the BRD and write the test cases", "حلل واعمل تستات"), to continue a QA run to its next phase, or for a bug report within a QA run.
 ---
 
 # QA Agent
@@ -12,7 +12,7 @@ starts only when the user says so.
 
 ## 1. Before the first phase
 
-1. **Check the skills.** The QA Agent carries its own copies of both skills, in
+1. **Check the skills.** The QA Agent carries its own copies of the skills, in
    the sibling folders of this skill's folder (`${CLAUDE_SKILL_DIR}/../<name>/`). Use
    those, not the copies synced from claude.ai (`anthropic-skills:…`). Compare the
    first 12 hex characters of the SHA-1 of each bundled changelog with the expected
@@ -23,6 +23,7 @@ starts only when the user says so.
    |---|---|---|---|
    | `qa-requirements-analysis` | `CHANGELOG.md` | v6.9.6 | `4722fd2abecd` |
    | `business-requirements-test-cases-generator` | `V6-CHANGELOG.md` | v6 (2026-12-01, publishing) | `c382f1b6d640` |
+   | `bug-report-writer` | `CHANGELOG.md` | v2 | `d854f60a2141` |
 
    A missing skill or a different fingerprint means the bundled copy is incomplete:
    say what you found and stop. (The table is updated with each QA Agent release;
@@ -33,14 +34,27 @@ starts only when the user says so.
    copy: say so in one line and go on. Same fingerprint: go on. Different: tell the
    user that the claude.ai copy of that skill differs from the one in the QA Agent,
    naming the last entry heading of each changelog (the last line starting with
-   `## ` or `**`), and ask whether to update the QA Agent first (README §4) or to
+   `## ` or `**`), and ask whether to update the QA Agent first (README §7) or to
    continue with the bundled copy. Wait for the answer.
 2. **Pick the phases** from the request (`references/phases.md` §1). Say in one
    line which phases will run and that you stop after each.
-3. **Run folder.** If the user names a folder, use it. Otherwise always create
-   `qa-runs/<project>-<yyyymmdd>/` under the current folder (add `-2`, `-3` if it
-   exists), so the project's own files never mix with the run's: `ra/`, `td/`. Keep
-   the path short on Windows. Write long scripts
+3. **Run folder.** If the user names a folder, use it. Otherwise the run folder is
+   `qa-runs/<scope>/` under the current folder, named after what the run is about:
+   the story or use-case ID (`US-1535`), or the document or module
+   (`orders-brd`) - letters, digits and hyphens, short on Windows. Several stories
+   or modules in one request: propose one short name and let the user confirm it.
+   Before creating a folder, look in the existing runs' `qa-run.md` for the same
+   source or story; if one covers it, say which and ask whether to continue there.
+   The project's own files never mix with the run's: `ra/`, `td/`, `bugs/`.
+   **The folder exists already** (the same story or document): continue in it - say
+   so in one line ("found the run for US-1535, latest RA v2; continuing in it") and
+   add a new version with its reason (`references/phases.md` §4). When nothing is
+   new since the latest version - the same sources and decision files, no BA
+   answers, no wider scope, no correction asked - do not make a version: say so and
+   ask what should change. "From scratch" is a new version too (reason
+   `re-analysis from scratch`). A bug report is not a version: it follows
+   `references/phases.md` §5, in that folder's `bugs/` (a run folder with only
+   `bugs/` is created when the failure belongs to no run yet). Write long scripts
    (a package or tests builder) with the Write tool, not as a shell heredoc - a long
    command line fails on Windows. Write `qa-run.md` there (`references/phases.md` §3) and keep
    it current - it is what lets the next phase run in a new conversation.
@@ -54,6 +68,9 @@ starts only when the user says so.
    kept current after it.
 
 ## 2. Running a phase
+
+The Bug phase follows `references/phases.md` §5 instead of this section and §3.
+
 
 1. **On "continue", check the sources first.** Recompute each source's fingerprint;
    one that differs from `qa-run.md` (or a missing file) means the source changed:

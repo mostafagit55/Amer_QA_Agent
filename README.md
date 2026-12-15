@@ -1,11 +1,12 @@
 # QA Agent
 
-**Turn a BRD or a set of user stories into a requirement analysis and ready-to-run test cases — in Claude Code, one phase at a time.**
+**Turn a BRD or a set of user stories into a requirement analysis and ready-to-run test cases — in Claude Code, one phase at a time — and write ISTQB-style bug reports for what fails.**
 
 | Phase | What you give it | What you get |
 |---|---|---|
 | **1. Requirement Analysis (RA)** | a BRD, user stories, an SRS, wireframes | an Excel analysis workbook, a JSON Analysis Package, and the questions for your BA |
 | **2. Test Design (TD)** | the same source, or the RA from phase 1 | an Excel test-case workbook with traceability (RTM) |
+| **Bug reports** (any time) | a short description, a screenshot or a test report | one bug report per failure, linked to its test case and requirement |
 
 The agent **stops after every phase** so you can review, answer the BA questions, or carry on. Everything it needs is inside this plugin: no uploads, no claude.ai skills.
 
@@ -56,7 +57,8 @@ Always give the path of the source file.
 | Analysis only | `Use the QA agent: requirement analysis of BRD\file.docx` |
 | Test cases only | `Use the QA agent: test cases for UC002 from BRD\file.docx` |
 | Test cases from an existing RA | `Use the QA agent: test cases from <RA workbook>.xlsx and <Analysis Package>.json` |
-| Carry on a run | `continue` — or, in a new conversation: `qa-agent: continue qa-runs\<project>-<date>` |
+| Carry on a run | `continue` — or, in a new conversation: `qa-agent: continue qa-runs\US-1535` |
+| Report a bug | `Use the QA agent: bug for US-1535 - Save twice creates two orders, staging, Chrome` (add a screenshot if you have one) |
 
 You can also type `/qa-agent:qa-agent` followed by your request.
 
@@ -73,7 +75,7 @@ You can also type `/qa-agent:qa-agent` followed by your request.
 ```
 
 1. **Checks.** The agent checks its built-in skills are complete.
-2. **Run folder.** It creates `qa-runs\<project>-<date>\` inside your project (or uses the folder you name).
+2. **Run folder.** It works in `qa-runs\<scope>\` inside your project, named after the story or document (`US-1535`, `orders-brd`), or in the folder you name. **Asking again about the same story continues in the same folder** as a new version with its reason; if nothing changed since the last version, it tells you instead of repeating the work.
 3. **Phase.** It runs the phase and checks its own output with the skill's validator.
 4. **Stop.** It shows you the files, the validator result, the counts and the top questions for the BA.
 5. **You choose:**
@@ -89,7 +91,7 @@ You can also type `/qa-agent:qa-agent` followed by your request.
 
 ### The run folder
 ```
-qa-runs\<project>-<date>\
+qa-runs\US-1535\
 ├── ra\
 │   ├── <project> - Requirement Analysis v1 2026-12-07_14-30-12.xlsx
 │   ├── <project> - Analysis Package v1 2026-12-07_14-30-12.json
@@ -100,10 +102,12 @@ qa-runs\<project>-<date>\
 ├── td\
 │   ├── <project> - Test Cases v1 ….xlsx
 │   └── work\
-└── qa-run.md     the run's status: sources, phases, every version and why it was made
+├── bugs\
+│   └── BUG-001 Two orders are created when Save is double-clicked.md
+└── qa-run.md     the run's status: sources, phases, versions and why, bugs
 ```
 
-- **Nothing is ever overwritten.** Each update — BA answers, a new document version, a wider scope, a correction you ask for — adds a new version (`v2`, `v3` …) next to the old ones. The highest `v` is the latest.
+- **Analyses and test cases are never overwritten.** Each update — BA answers, a new document version, a wider scope, a correction you ask for — adds a new version (`v2`, `v3` …) next to the old ones. The highest `v` is the latest.
 - **Your documents are not copied.** `qa-run.md` records each source's path and fingerprint. If a source changes between phases, the agent notices and asks before going on.
 
 ### The RA workbook
@@ -114,7 +118,7 @@ Requirements broken into single testable statements, business rules, roles and p
 | Tab | What it holds |
 |---|---|
 | **Detailed Test Cases** | the tests the documents support, with steps, test data and expected results |
-| **Additional Edge Cases** | extra risk-based tests the documents don't define (error guessing, concurrency, double submit, session expiry …); the expected result needs BA confirmation |
+| **Additional Edge Cases** | extra risk-based tests the documents don't define (error guessing, concurrency, double submit, session expiry …). An *implicit expectation* has one acceptable outcome — a different result is a defect; a *business decision* needs the BA to confirm the outcome first |
 | **Exploratory Charters** | time-boxed exploration sessions for risky areas whose behaviour is not defined at all |
 | **RTM** | every requirement and the tests that cover it |
 | **Test Statistics** | counts and coverage |
@@ -122,6 +126,15 @@ Requirements broken into single testable statements, business rules, roles and p
 Test design follows the **ISTQB Foundation Level (v4.0.1)** techniques: equivalence partitioning, boundary values, decision tables, state transitions, error guessing, checklist-based and exploratory testing.
 
 > **Tip:** give the agent a short list of defects from earlier projects (one per line) and it checks the new system against it.
+
+### Bug reports
+One Markdown file per bug in the run's `bugs\` folder, named `BUG-NNN <title>.md` (renamed if the title changes; the number never does). Each report follows the ISTQB defect report (CTFL v4.0.1 §5.5):
+
+Bug ID · Title · Module · Severity · Priority · Status · Role · Environment (with build and device/browser) · Test Data · Steps to Reproduce (detailed, ending with how often it happens) · Expected Result · Actual Result · Attachment · References (test case and requirement) · Date · Created By (with role)
+
+- Modules and roles come from the Project Overview; test case and requirement IDs from the run's own workbooks.
+- Anything not given is a placeholder to confirm — never a guess.
+- Arabic and RTL defects are rated by their impact on the users, not as cosmetic by default.
 
 ---
 
@@ -212,7 +225,7 @@ Your version is in `.claude-plugin\plugin.json` (`version`).
 | **Option A (GitHub)** | `/plugin marketplace update qa-agent-marketplace` in Claude Code, or `claude plugin update qa-agent@qa-agent-marketplace` in a terminal. Then start a new conversation. |
 | **Option B or C (copy)** | Copy the new `qa-agent` folder over the old one, then start a new conversation. If the old folder has a `SKILL.md` and a `references\` folder directly inside it (an older layout), delete those two. |
 
-**For maintainers — the sync tool.** `tools\sync_skills.py` (in this repository) copies the latest versions of both skills into the plugin, checks every file, updates the fingerprints, raises the version and installs it for every project on this machine:
+**For maintainers — the sync tool.** `tools\sync_skills.py` (in this repository) copies the latest versions of the skills into the plugin, checks every file, updates the fingerprints, raises the version and installs it for every project on this machine:
 ```
 python "<qa-agent folder>\tools\sync_skills.py" --install --bump
 ```
