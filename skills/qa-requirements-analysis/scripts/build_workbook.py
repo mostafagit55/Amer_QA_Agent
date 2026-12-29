@@ -98,9 +98,11 @@ def build(pkg, out_path):
         for r_idx, row in enumerate(rows, start=2):
             for c, (field, _, _) in enumerate(columns, start=1):
                 value = cell_value(field, row.get(field))
+                # the generator's label for the same idea (2026-12-29); a title that already carries a
+                # label (this one, or "Recommended Test" from before) is left as written
                 if field == "title" and row.get("basis") == "Recommended" \
-                        and not str(value).startswith("Recommended"):
-                    value = f"Recommended Test — Not Explicitly Defined in Source: {value}"
+                        and not str(value).startswith(("Additional Edge Case — ", "Recommended Test — ")):
+                    value = f"Additional Edge Case — Not Explicitly Defined in Source: {value}"
                 cell = ws.cell(row=r_idx, column=c, value=value)
                 cell.font, cell.border = BODY_FONT, BORDER
                 rtl = isinstance(value, str) and bool(ARABIC.search(value))

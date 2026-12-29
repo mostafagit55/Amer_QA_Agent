@@ -39,7 +39,8 @@ intent, grouped by module, never full steps.
   the moment the finding is answered.
 - `basis`: Explicit (stated), Derived (logically implied by stated rules),
   Recommended (QA good practice not in the source — the workbook prefixes the
-  title with "Recommended Test — Not Explicitly Defined in Source").
+  title with "Additional Edge Case — Not Explicitly Defined in Source", the
+  test-case generator's label for the same idea).
 - `status` is derived from the readiness of the requirements the scenario
   covers, not judged per scenario. Apply the rows in this order; the first
   that matches wins:

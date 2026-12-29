@@ -292,3 +292,10 @@ From the API (Petstore OpenAPI) and mobile (Arabic PDF user guide) trials.
   second document or steps inside a chapter restart as before.
 - Publishing (2026-12-01): client identifiers replaced with generic examples for
   publishing, no rule change.
+
+## v6.9.7 - one label with the test-case generator (owner decision 2026-12-29)
+- A Recommended scenario's title now starts "Additional Edge Case — Not Explicitly
+  Defined in Source", the generator's label for the same idea, so a workbook built
+  on an RA no longer names it two ways. The `basis` value stays `Recommended`; a
+  title that already carries a label is left as written; a title that only
+  starts with the word "Recommended" now gets the label (it was skipped before).
