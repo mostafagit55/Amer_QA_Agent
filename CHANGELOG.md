@@ -3,6 +3,14 @@
 The bundled skills keep their own changelogs in their folders. Versions before 1.0.12 are
 in the Git history.
 
+## 1.0.13 (2026-12-30)
+
+- Test-case generator: an update refuses a dropped or renumbered exploratory charter and logs
+  charter changes (#5); a charter's Priority, Status and Module are checked (#6); a warning when
+  a step leaves several fields empty or a test empties the same field twice (#7).
+- Fixed: the check of the bundled skills no longer depends on line endings. A copy installed from
+  GitHub could stop with "a fingerprint differs" although it was complete.
+
 ## 1.0.12 (2026-12-30)
 
 - Work items: shared steps in a linked test case are read and expanded in place, and the

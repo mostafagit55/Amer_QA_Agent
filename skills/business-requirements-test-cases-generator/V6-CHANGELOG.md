@@ -735,3 +735,12 @@ attempt-without-the-screen tests are unchanged.
   Usage frequency is never assumed. A broad high RA risk does not make every test
   touching it P1. The P1-P3 levels stay in Ref 04 §10; Ref 02 principle 18 points
   to §18 instead of its own list. From the US-1535 run: 10 of 12 tests were P1.
+
+**Charter checks and the empty-mandatory-fields shape (2026-12-30)**
+- `build_workbook.py --previous`: a dropped or renumbered exploratory charter is
+  refused, as a test case is; a charter set to N/A needs its N/A Reason. Charter
+  changes are in the Test Change Log (Ref 05 §21.9).
+- Validator: a charter's Priority is P1-P3, its Status Not Executed (or N/A with an
+  N/A Reason in an update), and it names its Module.
+- Validator warning, never a failure: a step that leaves several fields empty, or a
+  test that empties the same field in two steps (Ref 03 Mandatory and Unique Fields).

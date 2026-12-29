@@ -15,14 +15,14 @@ starts only when the user says so.
 1. **Check the skills.** The QA Agent carries its own copies of the skills, in
    the sibling folders of this skill's folder (`${CLAUDE_SKILL_DIR}/../<name>/`). Use
    those, not the copies synced from claude.ai (`anthropic-skills:…`). Compare the
-   first 12 hex characters of the SHA-1 of each bundled changelog with the expected
-   value
-   (`python -c "import hashlib,sys;print(hashlib.sha1(open(sys.argv[1],'rb').read()).hexdigest()[:12])" <file>`):
+   first 12 hex characters of the SHA-1 of each bundled changelog, its line endings
+   read as LF, with the expected value
+   (`python -c "import hashlib,sys;print(hashlib.sha1(open(sys.argv[1],'rb').read().replace(b'\r\n',b'\n')).hexdigest()[:12])" <file>`):
 
    | Skill | Changelog | Version | Fingerprint |
    |---|---|---|---|
-   | `qa-requirements-analysis` | `CHANGELOG.md` | v6.9.7 | `f9031fe03fa7` |
-   | `business-requirements-test-cases-generator` | `V6-CHANGELOG.md` | v6 (2026-12-01, publishing) | `78677dce9143` |
+   | `qa-requirements-analysis` | `CHANGELOG.md` | v6.9.7 | `09ebd32301e4` |
+   | `business-requirements-test-cases-generator` | `V6-CHANGELOG.md` | v6 (2026-12-30, charter checks) | `c38ffa959491` |
    | `bug-report-writer` | `CHANGELOG.md` | v2.1 | `38d9013ebef4` |
 
    A missing skill or a different fingerprint means the bundled copy is incomplete:
@@ -63,7 +63,8 @@ starts only when the user says so.
    it current - it is what lets the next phase run in a new conversation.
 4. **Sources are not copied.** Record each source file in `qa-run.md` by its path
    (relative to the folder the run started from) and
-   fingerprint (the same 12-character SHA-1 as above); the skills read it where it is.
+   fingerprint (the first 12 characters of the SHA-1 of the file as it is, line endings
+   included); the skills read it where it is.
    Text pasted in chat has no file: write it once to the run folder as
    `pasted <timestamp>.md` (never overwritten) and record that. A work item named by
    its number is read from Azure DevOps into the run folder (`references/tracker.md`).

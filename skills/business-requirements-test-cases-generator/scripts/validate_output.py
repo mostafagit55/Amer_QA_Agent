@@ -109,6 +109,36 @@ def step_count(cell):
     lines = str(cell or "").splitlines()
     return sum(1 for ln in lines if STEP_NO.match(ln)) or (1 if str(cell or "").strip() else 0)
 
+# Ref 03 "Mandatory and Unique Fields": the field(s) a step leaves empty - "with X empty", "leave X empty",
+# "reopened with X cleared". "an empty body" and "the empty state" name no field.
+# After a comma or semicolon only the part next to "empty" counts: "(Quantity 3; ISSUED TO empty)" empties one field.
+_NOT_WORD = r"(?!\b(?:with|leave|leaving|keep|keeping|empty|blank|cleared)\b)"
+EMPTIED = re.compile(rf"(?:\b(?:with|leave|leaving|keep|keeping|and)\s+((?:{_NOT_WORD}.)+?)|[,;]\s*((?:{_NOT_WORD}[^,;])+?))"
+                     r"\s+(?:left\s+)?(?:empty|blank|cleared)\b", re.I)
+
+
+def emptied_fields(step, test_data=""):
+    """The fields one step leaves empty, lower case. A name the Test Data labels ("Terms and Conditions: ...")
+    is one field even when it holds "and"; "all mandatory fields" counts as several. A part that gives a value
+    ("Quantity = 5", "Name filled") is not empty."""
+    step = re.sub(r"\s+", " ", step)      # padding made the search slow
+    out, quoted = [], []
+    restore = lambda x: re.sub(r"\x00(\d+)\x00", lambda q: quoted[int(q.group(1))], x)
+    for m in EMPTIED.finditer(QUOTED.sub(lambda q: quoted.append(q.group(0)) or f"\x00{len(quoted) - 1}\x00", step)):
+        part = m.group(1) or m.group(2)
+        name = re.sub(r"^(?:only|both|the)\s+|\s+field$", "", part.strip(), flags=re.I)
+        if re.search(r"(?:^|\s)(?:an?|the|is|are)$", part):      # "and an empty body"
+            continue
+        if re.search(r"\bfields$", name, re.I) or re.match(r"(?:every|each|all)\s", name, re.I):
+            out += [name.lower(), "(several)"]
+        elif re.search(re.escape(restore(name)) + r"\s*[:=]", test_data, re.I):
+            out.append(restore(name).lower())
+        else:
+            out += [restore(x).strip().lower() for x in re.split(r"\s*[,،;]\s*(?:and\s+|و\s+)?|\s+(?:and|&|و)\s+", name)
+                    if x.strip() and not re.search(r"=|\b(?:filled|valid|set to)\b", x, re.I)]
+    return list(dict.fromkeys(out))
+
+
 fails = []
 warns = []
 
@@ -292,6 +322,23 @@ def main(path, ra_path=None, no_ra=False, source_ids=None, update=False, out_of_
         if no_refs:
             warn([", ".join(no_refs)], f"{tab}: several steps and expected lines but no `Step N:` reference - "
                                       "start each expected line with the step it follows (Ref 04)")
+        shape = []      # issue #7: one refusal hides another when one save carries several empty fields
+        for r in rows:
+            seen, why = {}, []
+            n = 0
+            for ln in str(r[8] or "").splitlines():
+                n += bool(STEP_NO.match(ln)) or not n
+                names = emptied_fields(STEP_NO.sub("", ln), str(r[7] or ""))
+                if len(names) > 1:
+                    why.append(f"step {n} leaves several fields empty")
+                for x in set(names) - {"(several)"}:
+                    if x in seen:
+                        why.append(f"steps {seen[x]} and {n} both leave '{x}' empty")
+                    seen.setdefault(x, n)
+            if why:
+                shape.append(f"{r[2]}: {'; '.join(why)}")
+        warn(shape, f"{tab}: an empty mandatory field is tried once, alone in its step (Ref 03 Mandatory and Unique "
+                    "Fields) - split the step, or ignore when the fields are optional")
         if tab == "Detailed Test Cases":
             warn([f"{', '.join(ids)} ({act})" for act, ids in missing_positive(rows).items()],
                  "denied permission test without a positive test of the same action - add the permitted "
@@ -393,6 +440,14 @@ def main(path, ra_path=None, no_ra=False, source_ids=None, update=False, out_of_
             chk([str(r[ix["Charter ID"]]) for r in rows if not isinstance(r[ix["Timebox (min)"]], (int, float))
                  and not str(r[ix["Timebox (min)"]] or "").strip().isdigit()],
                 f"{CHARTER_TAB}: each charter has a timebox in minutes")
+            val = lambda r, f: str(r[header.index(f)] or "").strip() if f in header else ""
+            chk([val(r, "Charter ID") for r in rows if val(r, "Priority") not in ("P1", "P2", "P3")],
+                f"{CHARTER_TAB}: Priority is P1, P2 or P3 only")
+            chk([val(r, "Charter ID") for r in rows if not val(r, "Module")], f"{CHARTER_TAB}: each charter names its Module")
+            chk([val(r, "Charter ID") for r in rows
+                 if not (val(r, "Status") == "Not Executed" and not val(r, "N/A Reason"))
+                 and not (update and val(r, "Status") == "N/A" and val(r, "N/A Reason"))],
+                f"{CHARTER_TAB}: Status is 'Not Executed'" + (" (or N/A with an N/A Reason, update)" if update else ""))
 
     chk([t for t in REQUIRED_TABS if t not in wb.sheetnames], "every required tab is present")
 

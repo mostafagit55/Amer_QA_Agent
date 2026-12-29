@@ -64,7 +64,7 @@ workbook. **Without an RA**, compare the two source versions section by section 
      the expected result the new text gives, as for a BA answer (Ref 11 step 3).
 3. Render with `--previous "<previous>.xlsx"` added to the SKILL.md V6.5 command. The builder:
    - refuses when a previous Test Case ID or Recommendation ID is missing, when a test is N/A without an
-     `N/A Reason`, and when an added or changed test has no `Change Reason`;
+     `N/A Reason`, and when an added or changed test has no `Change Reason`; charters: Ref 05 §21.9;
    - writes `N/A Reason` after `Status` in both test tabs, leaves N/A tests out of the RTM coverage, and counts
      them in Test Statistics;
    - writes the **Test Change Log** tab: the previous delivery's log first, then one dated row per added

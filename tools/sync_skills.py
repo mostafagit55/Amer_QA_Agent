@@ -51,7 +51,8 @@ def files(root):
 
 
 def fingerprint(path):
-    return hashlib.sha1(path.read_bytes()).hexdigest()[:12]
+    """Line endings do not count: a Git checkout may hold the file with LF or CRLF."""
+    return hashlib.sha1(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:12]
 
 
 def copy_tree(src, dst, ignore=IGNORE, expected=None):

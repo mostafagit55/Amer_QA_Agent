@@ -136,6 +136,17 @@ def previous_rows(path):
     return out
 
 
+def previous_charters(path):
+    """{Charter ID: row} of the previous delivery's Exploratory Charters tab, as shown."""
+    wb = load_workbook(path, read_only=True, data_only=True)
+    if CHARTER_TAB not in wb.sheetnames:
+        return {}
+    it = wb[CHARTER_TAB].iter_rows(values_only=True)
+    head = list(next(it, ()))
+    rows = (dict(zip(head, r)) for r in it)
+    return {str(r["Charter ID"]).strip(): r for r in rows if r.get("Charter ID")}
+
+
 def shown(v):
     return "" if v is None else str(v).strip()
 
@@ -247,6 +258,38 @@ def change_log(prev, tabs):
     if gone:
         errs.append(f"previous tests missing: {gone} - an update never deletes a test; keep it with Status N/A "
                     f"and an N/A Reason")
+    if errs:
+        sys.exit("ERROR: update against the previous delivery (--previous):\n  " + "\n  ".join(errs[:30]))
+    return log
+
+
+def charter_log(prev, charters):
+    """Ref 05 §21.9: an update never deletes or renumbers a charter; a charter whose area is now defined is
+    Status N/A with an N/A Reason. Returns the charters' Test Change Log rows."""
+    errs, log = [], []
+    now = {shown(c.get("Charter ID")): c for c in charters}
+    sentence = lambda c: " ".join(shown(c.get("Charter")).split()).lower()
+    before = {sentence(c): cid for cid, c in prev.items()}
+    gone = sorted(set(prev) - set(now))
+    if gone:
+        errs.append(f"previous charters missing: {gone} - an update never deletes a charter; keep it with Status N/A "
+                    f"and an N/A Reason (Ref 05 §21.9)")
+    for cid, c in now.items():
+        old, status = prev.get(cid), shown(c.get("Status"))
+        reason, na_reason = shown(c.get("Change Reason")), shown(c.get(NA_REASON))
+        if status == NA and not na_reason:
+            errs.append(f"{cid}: Status N/A needs an 'N/A Reason' (what now defines or removed the area)")
+        if (old is None or sentence(old) != sentence(c)) and before.get(sentence(c), cid) != cid:
+            errs.append(f"{cid}: this charter was {before[sentence(c)]} in the previous delivery - a charter is never "
+                        f"renumbered; to bring one back, set {before[sentence(c)]} to Not Executed (Ref 05 §21.9)")
+        if old is None:
+            log.append((cid, CHARTER_TAB, "Added", "", "", shown(c.get("Charter")), reason))
+            continue
+        for f in CHARTER_CORE[1:]:
+            was, new = (shown(cell(f, x.get(f))).replace("\r\n", "\n") for x in (old, c))
+            if was != new:
+                kind = "Updated" if f != "Status" else "N/A" if status == NA else "Restored" if was == NA else "Updated"
+                log.append((cid, CHARTER_TAB, kind, f, was, new, reason or na_reason))
     if errs:
         sys.exit("ERROR: update against the previous delivery (--previous):\n  " + "\n  ".join(errs[:30]))
     return log
@@ -626,6 +669,9 @@ def main():
                      "the removed ID from its traceability:\n  " + "\n  ".join(live_on_removed[:20]))
     log = change_log(previous_rows(args.previous), [("Detailed Test Cases", tcs), (REC_TAB, recs)]) \
         if args.previous else None
+    charters = data.get("charters") or []
+    if args.previous:
+        log += charter_log(previous_charters(args.previous), charters)
     tc_cols = FIELDS + ([NA_REASON] if args.previous else [])
     if args.previous:   # the log accumulates: earlier updates first, then this one, dated (B1)
         from datetime import date
@@ -643,8 +689,8 @@ def main():
         rat = [dict(r, **{"Source Status": r.get("Source Status") if str(r.get("Source Status") or "").strip()
                           in SOURCE_STATUS else "Business decision"}) for r in data.get("rationale") or []]
         write_tab(wb, RAT_TAB, columns(rat, RAT_CORE), rat, {"Reason for Recommendation": 50, "Potential Risk": 40})
-    charters = data.get("charters") or []
     if charters:   # exploratory testing for behavior no test can state an expected result for (Ref 05 §21.9)
+        charters = [{k: v for k, v in c.items() if k != "Change Reason"} for c in charters]   # it is in the log
         write_tab(wb, CHARTER_TAB, columns(charters, CHARTER_CORE), charters, {"Charter": 70, "Requirement Traceability": 24})
     rtm = build_rtm(data.get("rtm") or [], tcs, recs)
     for r in rtm:   # a requirement the RA marks Restored loses its "N/A: removed" note (Ref 12)
