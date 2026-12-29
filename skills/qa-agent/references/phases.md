@@ -50,7 +50,7 @@ Skills: qa-requirements-analysis <fingerprint> · generator <fingerprint> · bug
 | Phase | Status | Artifacts | Validator |
 | RA | done 2026-12-01 | v1 | {"errors": 0 ...} |
 | TD | next | - | - |
-(Status: running / done <date> / stopped <reason> / next)
+(Status: running / done <date> / done <date> for <part> / stopped <reason> / next)
 | Phase | Version | Time | Reason | Input | Files |
 | RA | v1 | 2026-12-01_14-30-12 | first analysis | BRD\<file>.docx (sha1 …) | ra/<package> v1 ….json, ra/<workbook> v1 ….xlsx |
 | RA | v2 | 2026-12-03_10-15-03 | BA answers | ra/<workbook> v1 - BA answers.xlsx | ra/… v2 … |
@@ -81,6 +81,22 @@ kept current in place instead (§5).
   reasons that arrive together are two versions, each with its own row: a new source
   version first, then BA answers. Known decisions applied in the same run are part of that run's
   version, not a reason of their own (`references/project-knowledge.md` §3).
+- **Overlapping scopes.** Two runs overlap when they share a source and one's scope is
+  inside the other's or they have stories in common; a tracker story also overlaps a
+  document's run that holds the same story (the same title or text; the same number alone
+  does not prove it - ask). Continuing in the existing
+  run is the recommended answer:
+  - the request is inside the run's scope: use what the run already has. A phase it has not
+    done runs there for the requested part only: its status is `done <date> for <part>`,
+    the version's reason names the part, and the rest of the scope is still to do ("continue"
+    offers it, as an extended scope). A phase already done for that part is not repeated
+    (SKILL.md §1 step 3, nothing new);
+  - the request names a work item that is not among the run's sources: it is a new source -
+    fetch it into that run and make a new version, even when the document holds the story;
+  - the request is wider: a new version there, reason `extended scope`. The folder keeps
+    its name.
+  When the user prefers a separate run, write `Overlaps: <other run folder> - <shared stories>`
+  under `Request:` in both `qa-run.md` files, and name the other run in every stop message.
 - **Input.** Record what brought the version: a source by path and fingerprint (not
   copied); a workbook returned with BA answers is saved beside the version it
   answers as `<its name without the version suffix> v<N> - BA answers.xlsx` (that
