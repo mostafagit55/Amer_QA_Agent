@@ -21,7 +21,7 @@ starts only when the user says so.
 
    | Skill | Changelog | Version | Fingerprint |
    |---|---|---|---|
-   | `qa-requirements-analysis` | `CHANGELOG.md` | v6.9.6 | `4722fd2abecd` |
+   | `qa-requirements-analysis` | `CHANGELOG.md` | v6.9.7 | `f9031fe03fa7` |
    | `business-requirements-test-cases-generator` | `V6-CHANGELOG.md` | v6 (2026-12-01, publishing) | `78677dce9143` |
    | `bug-report-writer` | `CHANGELOG.md` | v2.1 | `38d9013ebef4` |
 
