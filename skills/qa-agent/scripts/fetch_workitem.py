@@ -13,6 +13,8 @@ Writes into --out, one set per revision, never over an existing file:
                                    other text fields, comments, Figma links, attachments and
                                    inline images, other links, and the list of linked items
   workitem-<id> rev<N> - tests.md  the linked test cases with their steps (existing tests)
+                                   (shared steps are read and expanded in place)
+  workitem-<id> rev<N> - image <K>.<ext>  the images inside the text, numbered as in the text
   workitem-<id> rev<N> - context.md  parent (with its comments), children, related and other
                                    linked work items (context, not the item's own requirements)
   workitem-<id> rev<N>.json        the facts the QA Agent records: id, revision, changed date, URL,
@@ -22,7 +24,9 @@ Exit code 0 on success, 1 with an ERROR line otherwise.
 """
 import argparse
 import base64
+import binascii
 import html
+import http.client
 import json
 import os
 import re
@@ -37,6 +41,10 @@ from pathlib import Path
 API_VERSIONS = ("7.0", "6.0", "5.1", "5.0")
 COMMENT_VERSIONS = ("7.0-preview.3", "6.0-preview.3", "5.1-preview.3", "5.0-preview.2")
 FIGMA = re.compile(r"https?://(?:www\.)?figma\.com/[^\s\"'<>)\]]+", re.I)
+SHARED_REF = re.compile(r"<compref\b[^>]*?\bref=[\"'](\d+)")
+ATTACHMENT = re.compile(r"/_apis/wit/attachments/[^/]+$|/WorkItemTracking/v[\d.]+/AttachFileHandler\.ashx$", re.I)
+IMAGE_KINDS = ((b"\x89PNG\r\n\x1a\n", ".png"), (b"\xff\xd8\xff", ".jpg"), (b"GIF8", ".gif"), (b"BM", ".bmp"))
+IMAGE_LIMIT = 25 * 1024 * 1024
 TEXT_SKIP = {"System.Description", "Microsoft.VSTS.Common.AcceptanceCriteria", "System.History",
              "Microsoft.VSTS.TCM.Steps", "System.Title", "Microsoft.VSTS.TCM.LocalDataSource",
              "Microsoft.VSTS.TCM.Parameters"}
@@ -110,6 +118,38 @@ class Client:
             return data
         raise Failure(f"the server supports none of the API versions tried for {path}: {last}")
 
+    def image(self, src):
+        """The bytes of an image inside the text. Only an attachment of this collection is requested:
+        the token goes to no other address, and no other API is called because a text names it."""
+        if src.lower().startswith("data:"):
+            head, _, data = src.partition(",")
+            try:
+                data = re.sub(r"\s+", "", urllib.parse.unquote(data))
+                return base64.b64decode(data, validate=True) if ";base64" in head.lower() else b""
+            except (binascii.Error, ValueError):
+                return b""
+        base = urllib.parse.urlsplit(self.base)
+        try:
+            url = urllib.parse.urlsplit(urllib.parse.urljoin(self.base + "/", src))
+        except ValueError:
+            raise Failure("the address is not valid")
+        path = urllib.parse.unquote(url.path)
+        if ((url.scheme, url.netloc.lower()) != (base.scheme, base.netloc.lower()) or ".." in path
+                or not path.lower().startswith(urllib.parse.unquote(base.path).lower() + "/") or not ATTACHMENT.search(path)):
+            raise Failure("not an attachment of this collection")
+        try:
+            url = url._replace(path=urllib.parse.quote(path), query=urllib.parse.quote(url.query, safe="=&%+"), fragment="")
+            req = urllib.request.Request(urllib.parse.urlunsplit(url), headers={"Authorization": self.auth})
+            with OPENER.open(req, timeout=60) as r:
+                raw = r.read(IMAGE_LIMIT + 1)
+        except urllib.error.HTTPError as e:
+            raise Failure(f"the server answered {e.code}")
+        except (OSError, http.client.HTTPException, ValueError) as e:   # URLError and timeouts are OSError
+            raise Failure(f"the download failed: {type(e).__name__}")
+        if len(raw) > IMAGE_LIMIT:
+            raise Failure("larger than 25 MB")
+        return raw
+
 
 class Text(HTMLParser):
     """HTML (Azure rich text) to plain text that keeps paragraphs, lists, tables, links and images."""
@@ -137,9 +177,10 @@ class Text(HTMLParser):
         elif tag == "a":
             self.href = a.get("href")
         elif tag == "img":
-            src = a.get("src", "")
-            self.images.append(src)
-            self.out.append(f" [image: {a.get('alt') or src}] ")
+            src = a.get("src") or ""
+            if src not in self.images:
+                self.images.append(src)
+            self.out.append(f" [image {self.images.index(src) + 1}: {a.get('alt') or shown(src)}] ")
 
     def handle_endtag(self, tag):
         if tag in ("ul", "ol") and self.lists:
@@ -153,6 +194,31 @@ class Text(HTMLParser):
 
     def handle_data(self, data):
         self.out.append(data)
+
+
+def shown(src):
+    """An image address for the text; an image written into the text itself is not printed."""
+    return "(embedded in the text)" if src.lower().startswith("data:") else src
+
+
+def save_images(c, out, stem, images):
+    """Save the images inside the text; returns (file name or None, reason or None) per image."""
+    done = []
+    for n, src in enumerate(images, 1):
+        try:
+            raw = c.image(src)
+            ext = next((e for magic, e in IMAGE_KINDS if raw.startswith(magic)), None)
+            if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+                ext = ".webp"
+            if not ext:
+                raise Failure("not an image file")
+        except Failure as e:
+            done.append((None, str(e)))
+            continue
+        name = f"{stem} - image {n}{ext}"
+        (out / name).write_bytes(raw)
+        done.append((name, None))
+    return done
 
 
 def text(value, images=None):
@@ -173,23 +239,41 @@ def figma_in(value):
     return [u.rstrip(".,;") for u in FIGMA.findall(html.unescape(value))] if isinstance(value, str) else []
 
 
-def steps(xml_text):
-    """Test case steps (Microsoft.VSTS.TCM.Steps XML) to numbered action / expected lines."""
+def steps(xml_text, images=None, shared=None):
+    """Test case steps (Microsoft.VSTS.TCM.Steps XML) to numbered action / expected lines.
+    shared: the shared-steps work items by ID (None for one that cannot be read)."""
     if not xml_text:
         return []
     try:
         root = ET.fromstring(xml_text)
     except ET.ParseError:
-        return [text(xml_text)]
+        return [text(xml_text, images)]
     out, n = [], 0
-    for el in root:
-        n += 1
-        if el.tag == "compref":
-            out.append(f"{n}. (shared steps, work item {el.get('ref')} - not expanded)")
-            continue
-        ps = [text(p.text) for p in el.findall("parameterizedString")]
-        action, expected = (ps + ["", ""])[:2]
-        out.append(f"{n}. {action}" + (f"\n   Expected: {expected}" if expected else ""))
+
+    def walk(parent):
+        nonlocal n
+        for el in parent:
+            if el.tag == "compref":
+                n += 1
+                out.extend(shared_steps(el.get("ref"), n))
+                walk(el)   # Azure nests the steps that follow a shared-steps reference inside it
+            elif el.tag == "step":
+                n += 1
+                ps = [text(p.text, images) for p in el.findall("parameterizedString")]
+                action, expected = (ps + ["", ""])[:2]
+                out.append(f"{n}. {action}" + (f"\n   Expected: {expected}" if expected else ""))
+
+    def shared_steps(ref, n):
+        if shared is None:   # inside shared steps, which Azure does not nest
+            return [f"{n}. (shared steps, work item {ref} - not expanded)"]
+        f = (shared.get(ref) or {}).get("fields")
+        if f is None:
+            return [f"{n}. (shared steps, work item {ref} - not readable with this token)"]
+        inner = steps(f.get("Microsoft.VSTS.TCM.Steps"), images) or ["(no steps)"]
+        return [f"{n}. Shared steps {ref}: {f.get('System.Title', '')}"] + [
+            "   " + (f"{n}." if re.match(r"\d+\. ", x) else "") + x.replace("\n", "\n   ") for x in inner]
+
+    walk(root)
     return out
 
 
@@ -279,7 +363,15 @@ def run(a, c):
                 fetched[i] = item(c, i)
             except LookupError:
                 fetched[i] = None
-    revs = {str(i): (x or {}).get("rev") for i, x in fetched.items()}
+    shared = {}
+    for x in list(fetched.values()):
+        for ref in SHARED_REF.findall(((x or {}).get("fields") or {}).get("Microsoft.VSTS.TCM.Steps") or ""):
+            if ref not in shared:
+                try:
+                    shared[ref] = item(c, int(ref))
+                except LookupError:
+                    shared[ref] = None
+    revs = {str(i): (x or {}).get("rev") for i, x in list(fetched.items()) + list(shared.items())}
     if a.check:
         print(json.dumps({"id": a.id, "rev": w.get("rev"), "changed": f.get("System.ChangedDate"),
                           "type": f.get("System.WorkItemType"), "title": f.get("System.Title"), "linked_revs": revs},
@@ -306,6 +398,7 @@ def run(a, c):
     cm = comments(c, a.id)
     md += ["## Comments", ""] + ([f"- {who} ({when}): {text(t, images)}" for who, when, t in cm] or ["(none)"]) + [""]
     note_figma("this work item", *f.values(), *[t for _, _, t in cm], *hyperlinks)
+    own_images = len(images)
 
     tests, context = [], []
     for kind, title in (("tested_by", "Linked test cases"),) + CONTEXT:
@@ -322,7 +415,7 @@ def run(a, c):
             xf = x.get("fields", {})
             target += [f"### {xf.get('System.WorkItemType', '')} {i}: {xf.get('System.Title', '')}", ""] + field_block(xf) + [""]
             if kind == "tested_by" or xf.get("System.WorkItemType") == "Test Case":
-                st = steps(xf.get("Microsoft.VSTS.TCM.Steps"))
+                st = steps(xf.get("Microsoft.VSTS.TCM.Steps"), images, shared)
                 target += (["#### Steps", ""] + st + [""]) if st else []
             target += body(xf, "####", images)
             if kind == "parent":
@@ -331,10 +424,17 @@ def run(a, c):
                     target += ["#### Comments", ""] + [f"- {who} ({when}): {text(t, images)}" for who, when, t in pc] + [""]
             note_figma(f"{kind} {i}", *xf.values())
 
+    for ref, x in shared.items():
+        note_figma(f"shared steps {ref}", *((x or {}).get("fields") or {}).values())
+
+    saved = save_images(c, out, stem, images)
     md += ["## Figma links", ""] + ([f"- {u} (in {where})" for u, where in sorted(figma.items())] or ["(none)"]) + [""]
     md += ["## Attachments", ""] + ([f"- {n}" for n in attachments] or ["(none)"]) + [""]
     if images:
-        md += ["## Images inside the text", ""] + [f"- {s}" for s in dict.fromkeys(images)] + [""]
+        md += ["## Images inside the text", ""] + [
+            f"- image {n}: " + (f"`{name}`" if name else f"{shown(src)} (not downloaded: {why})")
+            + ("" if n <= own_images else " (in a linked item)")
+            for n, (src, (name, why)) in enumerate(zip(images, saved), 1)] + [""]
     rest = [u for u in hyperlinks if not FIGMA.search(u or "")] + other
     if rest:
         md += ["## Other links", ""] + [f"- {u}" for u in rest] + [""]
@@ -352,7 +452,8 @@ def run(a, c):
 
     meta = {"id": a.id, "rev": w.get("rev"), "changed": f.get("System.ChangedDate"), "type": f.get("System.WorkItemType"),
             "title": f.get("System.Title"), "url": link, "api_version": c.api, "linked": linked, "linked_revs": revs,
-            "figma": figma, "attachments": attachments, "images": list(dict.fromkeys(images)), "comments": len(cm)}
+            "figma": figma, "attachments": attachments, "images": [shown(s) for s in images],
+            "image_files": [name for name, _ in saved if name], "comments": len(cm)}
     if tests:
         (out / f"{stem} - tests.md").write_text("\n".join([f"# Test cases linked to {a.id} (existing tests)", ""] + tests),
                                                encoding="utf-8")
@@ -363,7 +464,7 @@ def run(a, c):
     (out / f"{stem}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Wrote {out / (stem + '.md')}: {meta['type']} {a.id} rev {meta['rev']}, api {c.api}; comments {len(cm)}; "
           + ", ".join(f"{k} {len(v)}" for k, v in linked.items())
-          + f"; figma {len(figma)}; attachments {len(attachments)}; inline images {len(meta['images'])}")
+          + f"; figma {len(figma)}; attachments {len(attachments)}; inline images {len(images)} ({len(meta['image_files'])} downloaded)")
 
 
 def main():

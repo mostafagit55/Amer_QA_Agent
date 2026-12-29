@@ -20,7 +20,18 @@ supported yet. Nothing is ever written to the tracker.
 ## 2. A work item as the source
 
 When the request names a work item by number ("story 1535", "US 1535", "#1535") and
-`tracker.json` exists:
+`tracker.json` exists.
+
+**A document may number its own stories.** When a document is in scope too - named in the
+request or earlier in the conversation, a source of the run being continued, or a source of
+a run in `qa-runs/` that holds a story with that number - a bare "story 12" (or "US-12")
+can mean either one. Ask one question before reading anything: work item 12 in
+Azure DevOps, or story 12 in <document>? Do not ask when the request already says which
+("work item 12", "#12", "story 12 in Azure", "story 12 from orders.docx") or when no document
+is in scope (then it is the work item). For the document's story, this section does not apply; a run folder of its own is named
+`<document>-US-12`, so it never meets the work item's `US-12`.
+
+For the work item:
 
 1. `python "${CLAUDE_SKILL_DIR}/scripts/fetch_workitem.py" --url <url> --project "<project>" --id <N> --check`
    gives its type, title and revision.
@@ -32,9 +43,13 @@ When the request names a work item by number ("story 1535", "US 1535", "#1535") 
    It writes, one set per revision and never overwritten (an earlier revision's text stays
    for the new-version comparison):
    - `workitem-<N> rev<R>.md` - the work item itself, with its comments;
-   - `workitem-<N> rev<R> - tests.md` - its linked test cases with their steps;
+   - `workitem-<N> rev<R> - tests.md` - its linked test cases with their steps, shared steps
+     expanded in place;
    - `workitem-<N> rev<R> - context.md` - parent, children, related and other linked items;
-   - `workitem-<N> rev<R>.json` - revision, linked items and their revisions, Figma links.
+   - `workitem-<N> rev<R> - image <K>.<ext>` - the images inside the texts, numbered as in
+     the text (`[image 1: …]`);
+   - `workitem-<N> rev<R>.json` - revision, linked items and shared steps with their
+     revisions, Figma links.
    Record in `qa-run.md` (paths relative to the folder the run started from, as for any source):
    `Sources: Azure <N> rev <R> · <run folder>/sources/workitem-<N> rev<R>.md (sha1 …) · tests: … - tests.md (sha1 …) · linked revs <from the .json>`.
 4. **How the skill uses the files:**
@@ -49,6 +64,10 @@ When the request names a work item by number ("story 1535", "US 1535", "#1535") 
    - `- context.md` is read for context only, not mapped or analysed: a requirement there that
      the work item depends on is a dependency. The user may ask to include a linked item -
      then fetch it as a source of its own.
+   - **images:** the file's "Images inside the text" section names them. View every one, as
+     the RA does for images embedded in a document, and record it in `meta.images_reviewed`
+     with its file name as the `image_id`; an image marked "in a linked item" is context.
+     One marked "not downloaded" is named in the stop message, for the user to attach.
 5. **Figma links and attachments** are listed in the file; the skills do not open them.
    Name them in the stop message so the user can attach what matters (a screenshot of a
    Figma frame is read like any wireframe).

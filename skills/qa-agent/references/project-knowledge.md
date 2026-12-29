@@ -90,10 +90,26 @@ Nothing is deleted.
    exist). On "continue", recompute them as with the sources: a changed or new
    decision file means known answers may differ - say so and ask whether to
    re-check the latest version (a new version, reason `project decisions
-   changed`). A knowledge file the run itself writes or changes (the overview draft,
+   changed`). When the phase about to run is a TD on an RA, a decision that is only
+   new needs no question: step 2 applies it. A knowledge file the run itself writes or changes (the overview draft,
    decisions added from BA answers) updates the `Knowledge:` line at once, so it is
    not taken for an outside change later.
-2. **Run the phase** as usual. The skill writes its findings as it always does.
+2. **TD on an existing RA: bring the RA up to date first.** A decision recorded
+   after the RA was made (an answer given in the chat, a block added by hand) is
+   not in it yet, and the generator takes answers to RA findings only from the RA.
+   Compare the open findings of the latest RA version with the decisions read, by
+   the matching rule of step 3; a Change, Addition or Out of scope decision newer than
+   the RA version belongs to the same update, as a finding of step 4. Nothing to
+   apply: go on. Otherwise apply the
+   decisions to a copy of the RA workbook the same way (`ra/work/`, the RA's
+   BA-answers flow), validate, and copy the result up as a new RA version, reason
+   `project decisions changed`, with `Known answers: KA-…`. Then run the TD on that
+   version. This prepares the TD the user asked for, so it does not stop on its own;
+   the TD's stop message names the new RA version and the findings it closed. If the
+   RA validator fails, stop there. An RA given without its package cannot be updated:
+   say which findings the decisions answer and ask for the package; without it, the TD
+   runs on the RA as it is and its stop message names them.
+   Then **run the phase** as usual. The skill writes its findings as it always does.
 3. **Known answers.** Before copying the phase's deliverables up, compare the
    open findings (RA: Coverage Gaps and Ambiguities; TD: TC Clarifications, or
    Coverage Gaps and Ambiguities without an RA) with the decisions read. A

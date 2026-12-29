@@ -44,7 +44,9 @@ starts only when the user says so.
    (`orders-brd`) - letters, digits and hyphens, short on Windows. Several stories
    or modules in one request: propose one short name and let the user confirm it.
    Before creating a folder, look in the existing runs' `qa-run.md` for the same
-   source or story; if one covers it, say which and ask whether to continue there.
+   source or story; if one covers it, or overlaps it (a story inside a document
+   already analysed, or the reverse), say which and ask whether to continue there
+   (`references/phases.md` §4, Overlapping scopes).
    The project's own files never mix with the run's: `ra/`, `td/`, `bugs/`, and
    `sources/` for a work item read from the tracker.
    **The folder exists already** (the same story or document): continue in it - say

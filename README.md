@@ -66,12 +66,14 @@ You can also type `/qa-agent:qa-agent` followed by your request.
 **Sources it reads:** Word, PDF (including Arabic), Markdown, text pasted in the chat, OpenAPI / Swagger files, and Azure DevOps work items.
 
 ### Azure DevOps
-The agent can read a work item straight from Azure DevOps (cloud or an on-premises server) — **read only, it never changes anything there**. It takes the story's description, acceptance criteria, other text fields and **comments**, plus its parent, related items, child items, linked test cases with their steps, Figma links and attachment names.
+The agent can read a work item straight from Azure DevOps (cloud or an on-premises server) — **read only, it never changes anything there**. It takes the story's description, acceptance criteria, other text fields and **comments**, plus its parent, related items, child items, linked test cases with their steps (shared steps included), the images inside the texts, Figma links and attachment names.
 
 Set it up once:
 1. In Azure DevOps: **User settings → Personal access tokens → New token**, scope **Work Items: Read** only.
 2. In PowerShell (any folder): `setx AZURE_DEVOPS_PAT "<your token>"`, then close and reopen VS Code / Claude Code. Never paste the token in the chat.
 3. The first time you name a story, the agent asks for your collection or organization URL and project, and saves them in `project-knowledge\tracker.json`.
+
+If your document has a story with the same number, say which one you mean (`story 12 in Azure`, `story 12 from orders.docx`); otherwise the agent asks.
 
 Then: `Use the QA agent: Full QA for story 1535`. The run folder is `qa-runs\US-1535\`; the story is saved there per revision (`sources\workitem-1535 rev6.md`). If someone edits the story in Azure later, the agent notices on `continue` and offers to analyse the new revision.
 
