@@ -60,7 +60,7 @@ When a Requirement Analysis Package is not provided:
 
 When the RA Analysis Package (JSON) is provided, `scripts/ra_digest.py` condenses it into `work/ra_digest.md` (SKILL.md V6.3).
 
-Read `work/ra_digest.md` instead of the package (it is about a fifth of the size). It lists, per module: every requirement with its readiness and blocking findings, its Test Design Context (the positive, negative, boundary, state, role, data, dependency and exception conditions already gathered), the RA's Main Test Scenarios, permissions, workflow states, dependencies, E2E steps, and every finding with its clarification question.
+Read `work/ra_digest.md` instead of the package (it is about a fifth of the size). It lists, per module: every requirement with its readiness, blocking findings and source type (Ref 05 maps it to the RTM type), its Test Design Context (the positive, negative, boundary, state, role, data, dependency and exception conditions already gathered), the RA's Main Test Scenarios, permissions, workflow states, dependencies, E2E steps, and every finding with its clarification question.
 
 Use it as the Step 4 and Step 5 baseline (Ref 01 §2.5, RA Reuse Rule):
 

@@ -10,6 +10,8 @@ Map every source document first with `python scripts/map_source.py SOURCE... --o
 
 Read `work/source.md`, not an extraction of your own. It keeps what ad-hoc extraction loses: tables nested inside tables, text boxes, list structure, Word review comments (`[^cN]` markers and a closing comments section), every embedded workbook as a `.md` dump with a computed profile (repeated key values, coloured rows), images in `work/images/`, and PDF pages that hold tables rendered to `work/pages/`. View the images and table pages listed in the script output; read each embedded dump.
 
+The cell colours of the document's own Word tables are not in `source.md`: the script prints them ("Coloured cells in Word tables") and keeps them in `work/structure.json` `cell_colours`. A colour the source explains (a legend, "highlighted fields are mandatory") is a rule for those fields; one it does not explain but that seems to carry a meaning is an ambiguity, never a guessed rule; one that only decorates needs nothing.
+
 **Do not report anything as missing from the source until you have searched `work/source.md` and the embedded dumps for it.** A run that extracted the Word file itself reported the rejection-reason table and the approval team's user list as missing — both were in a nested table — and then blocked the tests that depend on them.
 
 `work/source_ids.json` lists every requirement ID in the source. Pass it to `build_workbook.py` as `--source-ids work/source_ids.json` so that every story or use case is proven to reach the RTM; this is the only such proof when no RA is provided. The check is a floor, not the RTM's granularity. Pasted text goes into `work/input.md` first and is mapped the same way.

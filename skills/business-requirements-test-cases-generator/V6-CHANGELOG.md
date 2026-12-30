@@ -749,3 +749,11 @@ attempt-without-the-screen tests are unchanged.
 - `map_source.py` (the RA's copy, v6.9.8): a tracker work item's State counts as its
   document status in the document-control markers. IDs, sections and statements are
   unchanged.
+
+**Source type in the digest, colours in Word tables (2026-12-30)**
+- `ra_digest.py`: each requirement line shows its `source_type`, which Ref 05 needs for
+  the RTM type; before, it was only in the package the digest replaces.
+- `map_source.py` (the RA's copy, v6.9.9): coloured cells of the document's own Word tables
+  are reported beside the map (Ref 10 §34.1). IDs, sections and statements are unchanged.
+- `map_source.py` (the RA's copy, v6.9.10): table rows and cells inside Word content controls
+  are read; they were left out with no warning.

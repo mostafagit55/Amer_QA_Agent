@@ -371,6 +371,92 @@ W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 MC_FALLBACK = "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"
 
 
+def table_parts(el, tag):
+    """The rows of a table, or the cells of a row, in order - also those Word wraps in a content control
+    (w:sdt: a repeating row, a drop-down cell of a template) or in custom XML."""
+    for child in el:
+        if child.tag == W_NS + tag:
+            yield child
+        elif child.tag in (f"{W_NS}sdt", f"{W_NS}sdtContent", f"{W_NS}customXml"):
+            yield from table_parts(child, tag)
+
+
+def docx_cell_colours(path: Path) -> tuple:
+    """Coloured cells of the Word tables, grouped by table and colour: a meaning such as "yellow = mandatory"
+    held only by the colour is lost in the extracted text. Colours that look like layout - a first row, a colour
+    that fills a whole column below it, every-second-row bands - are returned apart, by colour, with their tables,
+    so nothing is left out unseen. Returns (groups, layout)."""
+    import xml.etree.ElementTree as ET
+    import zipfile
+    try:
+        with zipfile.ZipFile(path) as z:
+            root = ET.fromstring(z.read("word/document.xml"))
+    except (KeyError, zipfile.BadZipFile, ET.ParseError) as e:
+        print(f"WARNING: the table cell colours of {path.name} were not read ({e}); look at its tables yourself",
+              file=sys.stderr)
+        return [], []
+    groups, layout = OrderedDict(), OrderedDict()
+
+    def as_layout(fill, what, number):
+        tables = layout.setdefault((fill, what), {"fill": fill, "taken_as": what, "tables": []})["tables"]
+        if number not in tables:
+            tables.append(number)
+
+    for number, tbl in enumerate(root.iter(f"{W_NS}tbl"), 1):
+        rows = []                                  # per row: {grid column: (text, fill, continues a merged cell)}
+        for tr in table_parts(tbl, "tr"):
+            row, col = {}, 0
+            for tc in table_parts(tr, "tc"):
+                pr = tc.find(f"{W_NS}tcPr")
+                get = lambda tag, key="val": (None if pr is None or pr.find(W_NS + tag) is None
+                                              else pr.find(W_NS + tag).get(W_NS + key, ""))
+                fill = (get("shd", "fill") or "").upper()
+                words = " ".join("".join(t.text or "" for t in p.iter(f"{W_NS}t")) for p in tc.iter(f"{W_NS}p"))
+                merged = get("vMerge") is not None and get("vMerge") != "restart"
+                row[col] = (" ".join(words.split()), "" if fill in {"AUTO", "FFFFFF"} else fill, merged)
+                span = get("gridSpan") or "1"
+                col += int(span) if span.isdigit() else 1
+            rows.append(row)
+        if not rows:
+            continue
+        whole = {i: fills.pop() for i, fills in ((i, {c[1] for c in r.values()}) for i, r in enumerate(rows))
+                 if len(fills) == 1 and fills != {""}}
+        body = range(1, len(rows))
+        bands = [i for i in body if i in whole]
+        if len(body) >= 4 and bands in (list(body[::2]), list(body[1::2])) and len({whole[i] for i in bands}) == 1:
+            as_layout(whole[bands[0]], "alternating rows", number)
+            for i in bands:
+                rows[i] = {}
+        column_fill = {}
+        for col in {c for r in rows for c in r}:
+            fills = {r[col][1] for r in rows[1:] if col in r}
+            one = fills.pop() if len(fills) == 1 else ""
+            # one row below the first is a full column only when the first row has the colour too (a label column)
+            column_fill[col] = one if len(rows) > 2 or rows[0].get(col, ("", ""))[1] == one else ""
+            if column_fill[col]:
+                as_layout(one, "full column", number)
+        header = rows[0]
+        for i, row in enumerate(rows):
+            first = next((c[0] for c in row.values() if c[0]), "")
+            if i == 0 and i in whole:
+                as_layout(whole[0], "first row", number)
+                continue
+            if not first:
+                continue
+            marked = [(col, c) for col, c in row.items() if c[1] and not c[2] and c[1] != column_fill[col]]
+            if i in whole and marked and len(row) > 1:
+                marked = [(None, (first, whole[i], False))]
+            for col, (words, fill, _) in marked:
+                near = max((c for c in header if col is not None and c <= col), default=None)
+                name = "(whole row)" if col is None else header[near][0] if near is not None else ""
+                group = groups.setdefault((number, fill), {
+                    "table": number, "fill": fill,
+                    "header": " / ".join(c[0] for c in header.values() if c[0]), "cells": []})
+                group["cells"].append({"row": i + 1, "column": name, "text": words or f"(empty, beside: {first})"})
+    order = ("first row", "full column", "alternating rows")
+    return list(groups.values()), sorted(layout.values(), key=lambda x: order.index(x["taken_as"]))
+
+
 def docx_to_markdown(path: Path) -> str:
     """Dependency-free .docx -> markdown, used when neither extract-text nor
     pandoc is installed (typical on Windows). Keeps what the analysis relies
@@ -444,9 +530,9 @@ def docx_to_markdown(path: Path) -> str:
 
     def table(tbl):
         rows = []
-        for tr in tbl.findall(f"{W_NS}tr"):
+        for tr in table_parts(tbl, "tr"):
             cells = [" <br> ".join(filter(None, (text_of(p) for p in tc.iter(f"{W_NS}p")))).replace("|", "/")
-                     for tc in tr.findall(f"{W_NS}tc")]
+                     for tc in table_parts(tr, "tc")]
             if any(cells):
                 rows.append("| " + " | ".join(cells) + " |")
         if rows:
@@ -468,6 +554,8 @@ def docx_to_markdown(path: Path) -> str:
                 content = el.find(f"{W_NS}sdtContent")
                 if content is not None:
                     walk(content)
+            elif el.tag == f"{W_NS}customXml":
+                walk(el)
 
     walk(body)
     if comments_xml is not None:
@@ -1301,7 +1389,7 @@ def run_map(args, out):
 
     all_lines, sections, found = [], [], OrderedDict()
     statements, images, fields, docctl, embedded = OrderedDict(), [], [], {}, []
-    table_pages, api_ids = [], set()
+    table_pages, api_ids, colours, layout_colours = [], set(), [], []
     for s_idx, src in enumerate(args.sources, start=1):
         src_id = f"SRC{s_idx:02d}"
         text, op_ids = read_source(Path(src))
@@ -1322,6 +1410,10 @@ def run_map(args, out):
         if Path(src).suffix.lower() == ".pdf":
             table_pages.extend(render_table_pages(Path(src), src_id, out))
         embedded.extend(extract_embedded(Path(src), src_id, out))
+        if Path(src).suffix.lower() == ".docx":
+            marked, as_layout = docx_cell_colours(Path(src))
+            colours.extend({"source_id": src_id, **g} for g in marked)
+            layout_colours.extend({"source_id": src_id, **g} for g in as_layout)
         dd = extract_fields(text)
         known = {(f["table"], f["column"]) for f in dd}
         dd += [f for f in extract_table_fields(lines) if (f["table"], f["column"]) not in known]
@@ -1433,7 +1525,8 @@ def run_map(args, out):
     (out / "structure.json").write_text(
         json.dumps({"sections": sections, "statements": statements, "images": images,
                     "fields": fields, "doc_control": docctl, "embedded": embedded,
-                    "table_pages": table_pages},
+                    "table_pages": table_pages, "cell_colours": colours,
+                    "layout_colours": layout_colours},
                    indent=2, ensure_ascii=False), encoding="utf-8")
 
     ids = sorted(found, key=natural_key)
@@ -1492,6 +1585,20 @@ def run_map(args, out):
                   f"{' | ' + ob['note'] if ob.get('note') else ''}")
             for line in ob.get("profile", []):
                 print(f"      {line}")
+    if colours:
+        print("\nColoured cells in Word tables (the colour is not in source.md; a colour that carries a meaning is "
+              "a requirement held only in formatting, C14; all cells in structure.json cell_colours):")
+        for g in colours:
+            cells = "; ".join(f"row {c['row']} [{c['column'][:30]}] {c['text'][:40]}" for c in g["cells"][:6])
+            more = f"; +{len(g['cells']) - 6} more" if len(g["cells"]) > 6 else ""
+            print(f"  {g['source_id']} | table {g['table']} ({g['header'][:60]}) | {g['fill']} | "
+                  f"{len(g['cells'])} cell(s): {cells}{more}")
+    if layout_colours:
+        def tables(g):
+            t = ", ".join(map(str, g["tables"][:12])) + (", ..." if len(g["tables"]) > 12 else "")
+            return f"table{'s' if len(g['tables']) > 1 else ''} {t}"
+        print("\nTable colours taken as layout (check one that the source gives a meaning, such as \"yellow = mandatory\"): "
+              + "; ".join(f"{g['source_id']} {g['fill']} {g['taken_as']} ({tables(g)})" for g in layout_colours))
     if table_pages:
         print("\nPDF pages with tables (read each table from the image; record it in meta.images_reviewed):")
         for pg in table_pages:

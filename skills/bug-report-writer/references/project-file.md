@@ -4,6 +4,7 @@ One file per project, kept by the user (for example `<project>-bug-context.md`) 
 
 ```
 # Project: Shop Portal
+Domain:           Retail                              (medical, financial, ...; used for the priority)
 Platforms:        Web; Android; iOS
 Modules:          Orders; Customers; Products; Reports
 Roles:            Sales Agent; Manager; Admin
@@ -23,4 +24,4 @@ Columns:            (only if the team's sheet or tracker uses other columns, in 
 
 - **Modules** are the names used in the Module column; a report uses these names only, so a sheet never has the same module under two names.
 - **Last Bug ID** is updated by the user, or by the report in the session; tell the user the new last ID at the end of the session so they can update the file.
-- A Project Overview from the QA Agent can be pasted instead: its modules and roles are read the same way.
+- A Project Overview from the QA Agent can be pasted instead: its domain, modules and roles are read the same way.

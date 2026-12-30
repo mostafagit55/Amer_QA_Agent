@@ -53,6 +53,14 @@ object that is a real source also gets its own `sources` entry. Copies with
 identical content are grouped for you, so a workbook embedded three times is
 one object. E21 requires the record.
 
+**Colours in the document's own Word tables** are not in the text either. The
+script prints them per table and colour (row, column, cell text) and keeps them in
+`structure.json` `cell_colours`; check each one (C14). First rows, full columns and
+alternating bands are taken as layout and only named, in one line (`layout_colours`):
+if the source gives one of those colours a meaning, read that table for it. It reads cell shading in `.docx` files
+only: highlighted or coloured *words*, a colour that comes from a table style,
+and colours in a PDF are seen by looking at the page.
+
 Embedded images (ERDs, wireframes, diagrams) are not in the text. The script
 extracts them to `work/images/` and lists them: **view every one** — size
 says nothing about content (a logo can sit on a full-page canvas) — and

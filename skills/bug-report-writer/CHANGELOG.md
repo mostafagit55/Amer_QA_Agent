@@ -1,5 +1,9 @@
 # Bug Report Writer — changelog
 
+## v2.2 (2026-12-30)
+
+- Priority takes the project's domain into account (project file `Domain:`, Project Overview, or the user): one level higher when this failure can directly cause the harm the domain is judged by - a person's safety, money, law (CTAL-TA v4.0 §2.1 risk factors). Severity is unchanged. Found in a trial: a duplicate patient record was rated P2 only.
+
 ## v2.1 (2026-12-15)
 
 Owner decisions 2026-12-15, with ISTQB CTAL-TA v4.0 added as a reference beside CTFL v4.0.1.

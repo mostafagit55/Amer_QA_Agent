@@ -3,6 +3,16 @@
 The bundled skills keep their own changelogs in their folders. Versions before 1.0.12 are
 in the Git history.
 
+## 1.0.15 (2026-12-30)
+
+- Reading a work item again at the same revision: a changed linked item, an image that failed
+  before, or files of an older script give a further set (`... fetch 2`); nothing is overwritten,
+  and nothing is written when nothing differs (#20).
+- Test-case generator: the RA digest shows each requirement's source type (#23).
+- Bug reports v2.2: the project's domain counts in the priority (#17).
+- Requirement analysis v6.9.10 and the generator: coloured cells in Word tables are reported;
+  table rows and cells inside Word content controls are read (#25).
+
 ## 1.0.14 (2026-12-30)
 
 - Requirement analysis v6.9.8: a source type for behaviour stated only in a work item comment

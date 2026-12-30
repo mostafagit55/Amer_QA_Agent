@@ -24,6 +24,7 @@ area path):
 
 ```
 # Project Overview - <project>
+Domain: <medical, financial, retail ...> (source)
 Last update: <yyyy-mm-dd> · Sources: <documents and versions>
 
 ## Modules and screens
@@ -45,7 +46,8 @@ Order (has Order Lines) → Customer · Product
 
 - **No overview yet:** after the first phase is validated, write a draft - from
   the RA package (modules, roles from Roles & Permissions, entities from Entity
-  Relationships, terms, integrations from Dependencies) or, in a TD-only run,
+  Relationships, terms, integrations from Dependencies; the domain only when a
+  source or the user states it, otherwise ask with the draft) or, in a TD-only run,
   from the test-case workbook's modules and roles - tell the user it is a
   draft, and ask them to review it. It is the user's file from then on.
 - **After a phase** that met a module, screen, role or term the overview lacks,

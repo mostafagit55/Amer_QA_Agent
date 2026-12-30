@@ -306,3 +306,16 @@ From the API (Petstore OpenAPI) and mobile (Arabic PDF user guide) trials.
 - `map_source.py`: a work item's State counts as its document status in the
   document-control markers (C13). Only in the header of a saved work item: a "State"
   field in a specification is not a status. The generator's copy is the same file.
+
+## v6.9.9 - colours in Word tables (2026-12-30)
+- `map_source.py` reports the coloured cells of the document's own Word tables, per
+  table and colour, in the printed map and in `structure.json` `cell_colours` (C14):
+  a field marked mandatory or inherited only by its colour was lost. First rows,
+  colours that fill a column and alternating bands are taken as layout and only named. `source.md`, IDs,
+  sections and statements are unchanged. The generator's copy is the same file.
+
+## v6.9.10 - content controls in Word tables (2026-12-30)
+- `map_source.py` reads table rows and cells that Word wraps in a content control
+  (a repeating row, a drop-down cell of a template) or in custom XML; they were left
+  out of `source.md` with no warning. Only the built-in Word reader was affected. A
+  source without them gives the same map. The generator's copy is the same file.

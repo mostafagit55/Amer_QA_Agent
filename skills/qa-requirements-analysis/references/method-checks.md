@@ -150,7 +150,11 @@ production. E21 requires each one to be opened and recorded. Read the `.md`
 dump `map_source.py` writes next to each workbook: cells marked `{fill:RRGGBB}`
 are coloured, and a colour that carries meaning ("highlighted fields are
 inherited") is a requirement held only in formatting - list the coloured
-fields in the row and raise it as a finding. Duplicate values in a column used
+fields in the row and raise it as a finding. The same holds for the document's
+own Word tables: their cell colours are not in `source.md`; the script prints
+them ("Coloured cells in Word tables") and keeps them all in `structure.json`
+`cell_colours`. Look for a legend or a sentence that explains each colour; one
+that only decorates needs nothing. Duplicate values in a column used
 as a key (two rows with the same site number) are a finding against every rule
 that looks records up by it.
 

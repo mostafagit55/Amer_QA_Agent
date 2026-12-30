@@ -221,5 +221,132 @@ class Images(Case):
         self.assertIn("- image 1: `workitem-1 rev1 - image 1.png` (in a linked item)", self.read(".md"))
 
 
+class SecondFetch(Case):
+    """A second fetch at the same revision of the story: a new set only when something differs."""
+    ATT = Images.ATT
+
+    def setUp(self):
+        super().setUp()
+        self.story()
+
+    def story(self):
+        self.item(1, "User Story", "Story", links=[("Microsoft.VSTS.Common.TestedBy-Reverse", 2)],
+                  System__Description=f'<img src="{self.origin}{self.ATT}" alt="Image">')
+
+    def files(self):
+        return sorted(p.name for p in self.out.iterdir())
+
+    def case(self, title, rev):
+        self.item(2, "Test Case", title, rev=rev)
+
+    def test_nothing_changed_writes_nothing(self):
+        self.case("Case", 1)
+        self.raw(self.ATT, PNG)
+        self.fetch()
+        before = {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.out.iterdir()}
+        self.assertIn("Unchanged", self.fetch())
+        self.assertEqual({p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.out.iterdir()}, before)
+
+    def test_linked_item_changed(self):
+        self.case("Old title", 1)
+        self.raw(self.ATT, PNG)
+        self.fetch()
+        first = self.read(" - tests.md")
+        self.case("New title", 2)
+        out = self.fetch()
+        self.assertEqual(self.read(" - tests.md"), first)
+        self.assertIn("New title", self.read(" fetch 2 - tests.md"))
+        self.assertIn("differs from the previous set in: tests, facts", out)
+        self.assertIn("`workitem-1 rev1 fetch 2 - tests.md`", self.read(" fetch 2.md"))
+        self.assertIn("Unchanged", self.fetch())                     # compared with the latest set
+        self.case("Third title", 3)
+        self.fetch()
+        self.assertIn("Third title", self.read(" fetch 3 - tests.md"))
+
+    def test_failed_image_is_fetched_later(self):
+        self.case("Case", 1)
+        self.fetch()
+        self.assertIn("Unchanged", self.fetch())                     # still failing: no new set each time
+        self.raw(self.ATT, PNG)
+        self.fetch()
+        self.assertEqual((self.out / "workitem-1 rev1 fetch 2 - image 1.png").read_bytes(), PNG)
+
+    def test_image_that_fails_now_keeps_the_good_set(self):
+        self.case("Case", 1)
+        self.raw(self.ATT, PNG)
+        self.fetch()
+        before = self.files()
+        self.raw(self.ATT, b"busy", "text/plain", 503)
+        self.assertIn("Unchanged", self.fetch())
+        self.assertEqual(self.files(), before)
+        self.case("New title", 2)                                     # a real change: the image is carried over
+        self.fetch()
+        self.assertEqual((self.out / "workitem-1 rev1 fetch 2 - image 1.png").read_bytes(), PNG)
+
+    def test_files_of_an_older_script(self):
+        self.case("Case", 1)
+        self.raw(self.ATT, PNG)
+        (self.out / "workitem-1 rev1.md").write_text("old", encoding="utf-8")
+        (self.out / "workitem-1 rev1.json").write_text('{"id": 1, "rev": 1, "linked_revs": {"2": 1}}', encoding="utf-8")
+        self.fetch()
+        self.assertEqual(self.read(".md"), "old")
+        self.assertTrue((self.out / "workitem-1 rev1 fetch 2 - image 1.png").exists())
+
+    def test_an_older_set_without_images_is_still_good(self):
+        self.item(1, "User Story", "Story")
+        self.fetch()
+        facts = json.loads(self.read(".json"))
+        del facts["image_files"]                                      # not written before 1.0.12
+        (self.out / "workitem-1 rev1.json").write_text(json.dumps(facts), encoding="utf-8")
+        self.assertIn("Unchanged", self.fetch())
+
+    def test_windows_line_ends_in_the_text_are_no_difference(self):
+        self.item(1, "User Story", "Ti\r\ntle", System__Description="<p>one</p>\r\n<p>two</p>",
+                  Custom__Note="plain\r\ntext")
+        self.fetch()
+        self.assertNotIn(b"\r\r", (self.out / "workitem-1 rev1.md").read_bytes())
+        self.assertIn("Unchanged", self.fetch())
+        p = self.out / "workitem-1 rev1.md"                           # as the script before 1.0.15 stored it
+        p.write_bytes(p.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\r\n"))
+        self.assertIn("Unchanged", self.fetch())
+
+    def test_a_change_in_a_linked_item_is_not_called_the_work_item(self):
+        self.item(1, "User Story", "Story", links=[("Microsoft.VSTS.Common.TestedBy-Reverse", 2)])
+        self.case("Case", 1)
+        self.fetch()
+        self.raw(self.ATT, PNG)
+        self.item(2, "Test Case", "Case", rev=2, System__Description=(
+            f'<img src="{self.origin}{self.ATT}"> https://www.figma.com/file/abc'))
+        out = self.fetch()
+        self.assertIn("differs from the previous set in: tests, linked items' images or Figma links, facts, images", out)
+
+    def test_a_failed_image_of_a_linked_item_is_not_called_the_work_item(self):
+        self.item(1, "User Story", "Story", links=[("Microsoft.VSTS.Common.TestedBy-Reverse", 2)])
+        self.item(2, "Test Case", "Case", System__Description=f'<img src="{self.origin}{self.ATT}">')
+        self.fetch()
+        self.raw(self.ATT, PNG)
+        self.assertNotIn("work item,", self.fetch().split("differs", 1)[1].split("\n")[0])
+
+    def test_a_bullet_of_the_story_is_not_taken_for_a_figma_line(self):
+        self.case("Case", 1)
+        self.item(1, "User Story", "Story", System__Description="- Amount (in SAR)")
+        self.fetch()
+        self.item(1, "User Story", "Story", System__Description="- Amount (in USD)")
+        self.assertIn("differs from the previous set in: work item", self.fetch())
+
+    def test_a_change_in_its_own_image_is_the_work_item(self):
+        self.case("Case", 1)
+        self.fetch()
+        self.raw(self.ATT, PNG)
+        self.assertIn("differs from the previous set in: work item, ", self.fetch())
+
+    def test_an_incomplete_set_is_not_overwritten(self):
+        self.case("Case", 1)
+        (self.out / "workitem-1 rev1.md").write_text("cut off", encoding="utf-8")
+        self.fetch()
+        self.assertEqual(self.read(".md"), "cut off")
+        self.assertTrue((self.out / "workitem-1 rev1 fetch 2.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
