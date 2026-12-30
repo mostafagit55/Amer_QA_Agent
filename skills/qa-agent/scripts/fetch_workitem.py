@@ -204,9 +204,9 @@ def shown(src):
 
 
 STEM = "@@set-name@@"      # stands for the set's file name until it is known
-NOT_DOWNLOADED = re.compile(r"\(not downloaded: .*\)")
+NOT_DOWNLOADED = re.compile(r"\(not downloaded: .*?\)(?=$| \(in a linked item\)$)", re.M)
 # lines of the work item's own file that speak of a linked item, and the headings that come and go with them
-OF_LINKED = re.compile(r"- image \d+: .* \(in a linked item\)|- \S+ \(in (?!this work item\)).*\)"
+OF_LINKED = re.compile(r"- image \d+: .* \(in a linked item\)|- https?://\S+ \(in (?!this work item\)).*\)"
                        r"|## Images inside the text|\(none\)|Their (?:test steps|text): .*|")
 SET_FILES = (("work item", ".md"), ("tests", " - tests.md"), ("context", " - context.md"))
 

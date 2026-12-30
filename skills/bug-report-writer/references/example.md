@@ -30,7 +30,7 @@ Project context (from the project file): project Shop Portal, domain Retail, Web
 ## Notes (in the user's language)
 
 - Severity Major: one submission creates a second order, so order data is wrong; ordering itself still works (click once).
-- Priority P2: an ordinary double click on Save triggers it; raise to P1 if duplicate orders already reach fulfilment or are charged. The domain (Retail) does not raise it: no loss is known, the extra order can be cancelled.
+- Priority P2: an ordinary double click on Save triggers it; raise to P1 if duplicate orders already reach fulfilment or are charged. The domain (Retail) does not raise it: no financial loss is known.
 - Needs confirming: the build number, the Chrome version and OS, the date observed, and the requirement the test case traces to.
 - Likely cause (informational, not part of the bug): the Save button stays active while the first request is in progress.
 - Retest the same on Edit Order, where the same pattern is likely.

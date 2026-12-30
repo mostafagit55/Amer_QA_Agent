@@ -313,3 +313,9 @@ From the API (Petstore OpenAPI) and mobile (Arabic PDF user guide) trials.
   a field marked mandatory or inherited only by its colour was lost. First rows,
   colours that fill a column and alternating bands are taken as layout and only named. `source.md`, IDs,
   sections and statements are unchanged. The generator's copy is the same file.
+
+## v6.9.10 - content controls in Word tables (2026-12-30)
+- `map_source.py` reads table rows and cells that Word wraps in a content control
+  (a repeating row, a drop-down cell of a template) or in custom XML; they were left
+  out of `source.md` with no warning. Only the built-in Word reader was affected. A
+  source without them gives the same map. The generator's copy is the same file.

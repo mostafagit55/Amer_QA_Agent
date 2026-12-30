@@ -320,6 +320,20 @@ class SecondFetch(Case):
         out = self.fetch()
         self.assertIn("differs from the previous set in: tests, linked items' images or Figma links, facts, images", out)
 
+    def test_a_failed_image_of_a_linked_item_is_not_called_the_work_item(self):
+        self.item(1, "User Story", "Story", links=[("Microsoft.VSTS.Common.TestedBy-Reverse", 2)])
+        self.item(2, "Test Case", "Case", System__Description=f'<img src="{self.origin}{self.ATT}">')
+        self.fetch()
+        self.raw(self.ATT, PNG)
+        self.assertNotIn("work item,", self.fetch().split("differs", 1)[1].split("\n")[0])
+
+    def test_a_bullet_of_the_story_is_not_taken_for_a_figma_line(self):
+        self.case("Case", 1)
+        self.item(1, "User Story", "Story", System__Description="- Amount (in SAR)")
+        self.fetch()
+        self.item(1, "User Story", "Story", System__Description="- Amount (in USD)")
+        self.assertIn("differs from the previous set in: work item", self.fetch())
+
     def test_a_change_in_its_own_image_is_the_work_item(self):
         self.case("Case", 1)
         self.fetch()

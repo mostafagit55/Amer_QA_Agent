@@ -83,7 +83,8 @@ flow. A linked item with a higher revision (a test case or the parent edited) do
 change the work item itself: name it, and fetch again only if the user wants it. The new set
 is then the one the run uses: write its names, sha1 and linked revisions in `qa-run.md` in
 place of the old ones. The parts the script says differ decide the rest:
-- "work item" is among them: its own text or images differ - treat it as a higher revision;
+- "work item" is among them, or "images" is the only part: its own text or images differ -
+  treat it as a higher revision;
 - otherwise only linked items changed: the phase status stays. Name them (the revisions that
   `--check` gives, against the recorded ones), and the user decides whether finished phases
   are updated;

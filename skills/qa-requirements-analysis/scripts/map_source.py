@@ -371,6 +371,16 @@ W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 MC_FALLBACK = "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"
 
 
+def table_parts(el, tag):
+    """The rows of a table, or the cells of a row, in order - also those Word wraps in a content control
+    (w:sdt: a repeating row, a drop-down cell of a template) or in custom XML."""
+    for child in el:
+        if child.tag == W_NS + tag:
+            yield child
+        elif child.tag in (f"{W_NS}sdt", f"{W_NS}sdtContent", f"{W_NS}customXml"):
+            yield from table_parts(child, tag)
+
+
 def docx_cell_colours(path: Path) -> tuple:
     """Coloured cells of the Word tables, grouped by table and colour: a meaning such as "yellow = mandatory"
     held only by the colour is lost in the extracted text. Colours that look like layout - a first row, a colour
@@ -394,9 +404,9 @@ def docx_cell_colours(path: Path) -> tuple:
 
     for number, tbl in enumerate(root.iter(f"{W_NS}tbl"), 1):
         rows = []                                  # per row: {grid column: (text, fill, continues a merged cell)}
-        for tr in tbl.findall(f"{W_NS}tr"):
+        for tr in table_parts(tbl, "tr"):
             row, col = {}, 0
-            for tc in tr.findall(f"{W_NS}tc"):
+            for tc in table_parts(tr, "tc"):
                 pr = tc.find(f"{W_NS}tcPr")
                 get = lambda tag, key="val": (None if pr is None or pr.find(W_NS + tag) is None
                                               else pr.find(W_NS + tag).get(W_NS + key, ""))
@@ -520,9 +530,9 @@ def docx_to_markdown(path: Path) -> str:
 
     def table(tbl):
         rows = []
-        for tr in tbl.findall(f"{W_NS}tr"):
+        for tr in table_parts(tbl, "tr"):
             cells = [" <br> ".join(filter(None, (text_of(p) for p in tc.iter(f"{W_NS}p")))).replace("|", "/")
-                     for tc in tr.findall(f"{W_NS}tc")]
+                     for tc in table_parts(tr, "tc")]
             if any(cells):
                 rows.append("| " + " | ".join(cells) + " |")
         if rows:
@@ -544,6 +554,8 @@ def docx_to_markdown(path: Path) -> str:
                 content = el.find(f"{W_NS}sdtContent")
                 if content is not None:
                     walk(content)
+            elif el.tag == f"{W_NS}customXml":
+                walk(el)
 
     walk(body)
     if comments_xml is not None:

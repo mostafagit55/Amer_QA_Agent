@@ -755,3 +755,5 @@ attempt-without-the-screen tests are unchanged.
   the RTM type; before, it was only in the package the digest replaces.
 - `map_source.py` (the RA's copy, v6.9.9): coloured cells of the document's own Word tables
   are reported beside the map (Ref 10 §34.1). IDs, sections and statements are unchanged.
+- `map_source.py` (the RA's copy, v6.9.10): table rows and cells inside Word content controls
+  are read; they were left out with no warning.

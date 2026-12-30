@@ -10,7 +10,8 @@ in the Git history.
   and nothing is written when nothing differs (#20).
 - Test-case generator: the RA digest shows each requirement's source type (#23).
 - Bug reports v2.2: the project's domain counts in the priority (#17).
-- Requirement analysis v6.9.9 and the generator: coloured cells in Word tables are reported.
+- Requirement analysis v6.9.10 and the generator: coloured cells in Word tables are reported;
+  table rows and cells inside Word content controls are read (#25).
 
 ## 1.0.14 (2026-12-30)
 
