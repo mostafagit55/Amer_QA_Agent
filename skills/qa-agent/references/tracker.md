@@ -41,7 +41,9 @@ For the work item:
 3. Fetch it into the run folder:
    `python "${CLAUDE_SKILL_DIR}/scripts/fetch_workitem.py" --url <url> --project "<project>" --id <N> --out "<run folder>/sources"`
    It writes, one set per revision and never overwritten (an earlier revision's text stays
-   for the new-version comparison):
+   for the new-version comparison). At a revision already fetched it writes nothing, unless
+   something else differs (a linked item, an image, a comment): then it writes a further set,
+   `workitem-<N> rev<R> fetch 2...`, and prints which parts differ (§3):
    - `workitem-<N> rev<R>.md` - the work item itself, with its comments;
    - `workitem-<N> rev<R> - tests.md` - its linked test cases with their steps, shared steps
      expanded in place;
@@ -78,7 +80,14 @@ Run `--check` again. A higher revision than the one in `qa-run.md` means the wor
 changed since it was read (`rev 6 -> 8`): mark the phase `stopped source changed`, say so,
 and ask whether to fetch it (a new set of files, the old one kept) and run the new-version
 flow. A linked item with a higher revision (a test case or the parent edited) does not
-change the work item itself: name it, and fetch again only if the user wants it.
+change the work item itself: name it, and fetch again only if the user wants it. The new set
+is then the one the run uses: write its names, sha1 and linked revisions in `qa-run.md` in
+place of the old ones. The parts the script says differ decide the rest:
+- "work item" is among them: its own text or images differ - treat it as a higher revision;
+- otherwise only linked items changed: the phase status stays. Name them (the revisions that
+  `--check` gives, against the recorded ones), and the user decides whether finished phases
+  are updated;
+- "facts" is the .json record (revisions, links, counts); alone, no text changed.
 
 ## 4. Bug reports
 

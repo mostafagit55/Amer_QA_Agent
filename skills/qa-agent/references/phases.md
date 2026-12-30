@@ -122,7 +122,7 @@ kept current in place instead (§5).
 The Bug phase is not part of the RA -> TD order: it runs whenever the user reports a
 failure, in the folder of the run it belongs to (the story or document under test).
 
-- **Context for the skill:** the project's modules, roles and platforms from
+- **Context for the skill:** the project's domain, modules, roles and platforms from
   `project-knowledge/project-overview.md` when it exists; the test case IDs from the
   run's latest `td/` workbook and the requirement IDs from its latest `ra/` package,
   for the References column (only IDs that exist there; none yet: the skill's

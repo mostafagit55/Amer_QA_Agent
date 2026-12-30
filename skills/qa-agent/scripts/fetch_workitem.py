@@ -8,7 +8,9 @@ Read only: every request is a GET, redirects are refused (the token is never sen
 address), and the token is read from the AZURE_DEVOPS_PAT environment variable (a PAT with Work
 Items: Read is enough); it is never printed or written anywhere.
 
-Writes into --out, one set per revision, never over an existing file:
+Writes into --out, one set per revision, never over an existing file. A second fetch at the same
+revision writes nothing when nothing differs; when a linked item, an image or a comment does, it
+writes a further set named "workitem-<id> rev<N> fetch 2", "fetch 3" ...:
   workitem-<id> rev<N>.md          the work item itself: fields, description, acceptance criteria,
                                    other text fields, comments, Figma links, attachments and
                                    inline images, other links, and the list of linked items
@@ -201,8 +203,17 @@ def shown(src):
     return "(embedded in the text)" if src.lower().startswith("data:") else src
 
 
-def save_images(c, out, stem, images):
-    """Save the images inside the text; returns (file name or None, reason or None) per image."""
+STEM = "@@set-name@@"      # stands for the set's file name until it is known
+NOT_DOWNLOADED = re.compile(r"\(not downloaded: .*\)")
+# lines of the work item's own file that speak of a linked item, and the headings that come and go with them
+OF_LINKED = re.compile(r"- image \d+: .* \(in a linked item\)|- \S+ \(in (?!this work item\)).*\)"
+                       r"|## Images inside the text|\(none\)|Their (?:test steps|text): .*|")
+SET_FILES = (("work item", ".md"), ("tests", " - tests.md"), ("context", " - context.md"))
+
+
+def read_images(c, images, kept):
+    """Read the images inside the text; returns (file name or None, reason or None, bytes) per image.
+    An image that cannot be downloaded now is taken from the previous set when that one holds it."""
     done = []
     for n, src in enumerate(images, 1):
         try:
@@ -213,12 +224,63 @@ def save_images(c, out, stem, images):
             if not ext:
                 raise Failure("not an image file")
         except Failure as e:
-            done.append((None, str(e)))
-            continue
-        name = f"{stem} - image {n}{ext}"
-        (out / name).write_bytes(raw)
-        done.append((name, None))
+            if shown(src) not in kept:
+                done.append((None, str(e), None))
+                continue
+            ext, raw = kept[shown(src)]
+        done.append((f"{STEM} - image {n}{ext}", None, raw))
     return done
+
+
+class Previous:
+    """The latest set already written for this revision, to compare with; `free` is the next unused name."""
+
+    def __init__(self, out, base):
+        self.out, self.stem, self.free, n = out, None, base, 1
+        while any(p for tail in (".*", " - *") for p in out.glob(self.free + tail)):
+            n += 1
+            self.stem, self.free = self.free, f"{base} fetch {n}"
+
+    def read(self, tail):
+        p = self.out / f"{self.stem}{tail}"
+        return p.read_bytes().decode("utf-8", errors="replace") if self.stem and p.is_file() else None
+
+    def facts(self):
+        try:
+            return json.loads(self.read(".json") or "{}")
+        except ValueError:
+            return {}
+
+    def images(self):
+        """{address in the text: (extension, bytes)}, for the images this set holds."""
+        found = {}
+        for n, src in enumerate(self.facts().get("images") or [], 1):
+            if src == shown("data:"):                # no address to know it by
+                continue
+            for p in self.out.glob(f"{self.stem} - image {n}.*"):
+                found[src] = (p.suffix, p.read_bytes())
+        return found
+
+    def differs(self, files, images):
+        """What is not the same as in this set (the reason an image failed is not a difference)."""
+        def plain(t):
+            # "\r\r\n": a Windows line end inside a text, as stored before 1.0.15
+            return None if t is None else NOT_DOWNLOADED.sub("(not downloaded)", re.sub(r"\r*\n|\r", "\n", t))
+
+        def own(t):
+            return [x for x in (plain(t) or "").split("\n") if not OF_LINKED.fullmatch(x)]
+        new = {tail: t and t.replace(STEM, self.stem) for tail, t in files.items()}
+        diff = [name for name, tail in SET_FILES if plain(self.read(tail)) != plain(new[tail])]
+        if "work item" in diff and own(self.read(".md")) == own(new[".md"]):
+            diff.remove("work item")
+            diff.append("linked items' images or Figma links")
+        # "image_files" was not written before 1.0.12: without images that is no difference
+        if {"image_files": []} | self.facts() != json.loads(new[".json"]):
+            diff.append("facts")
+        old = {p.name: p.read_bytes() for p in self.out.glob(f"{self.stem} - image *")}
+        if old != {name.replace(STEM, self.stem): raw for name, _, raw in images if name}:
+            diff.append("images")
+        return diff
 
 
 def text(value, images=None):
@@ -379,10 +441,7 @@ def run(a, c):
         return
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    stem = f"workitem-{a.id} rev{w.get('rev')}"
-    if (out / f"{stem}.md").exists() and (out / f"{stem}.json").exists():
-        print(f"Unchanged: {out / (stem + '.md')} already holds revision {w.get('rev')}")
-        return
+    previous = Previous(out, f"workitem-{a.id} rev{w.get('rev')}")
     link = f"{a.url.rstrip('/')}/{urllib.parse.quote(a.project)}/_workitems/edit/{a.id}"
     images, figma = [], {}
 
@@ -427,14 +486,14 @@ def run(a, c):
     for ref, x in shared.items():
         note_figma(f"shared steps {ref}", *((x or {}).get("fields") or {}).values())
 
-    saved = save_images(c, out, stem, images)
+    saved = read_images(c, images, previous.images())
     md += ["## Figma links", ""] + ([f"- {u} (in {where})" for u, where in sorted(figma.items())] or ["(none)"]) + [""]
     md += ["## Attachments", ""] + ([f"- {n}" for n in attachments] or ["(none)"]) + [""]
     if images:
         md += ["## Images inside the text", ""] + [
             f"- image {n}: " + (f"`{name}`" if name else f"{shown(src)} (not downloaded: {why})")
             + ("" if n <= own_images else " (in a linked item)")
-            for n, (src, (name, why)) in enumerate(zip(images, saved), 1)] + [""]
+            for n, (src, (name, why, _)) in enumerate(zip(images, saved), 1)] + [""]
     rest = [u for u in hyperlinks if not FIGMA.search(u or "")] + other
     if rest:
         md += ["## Other links", ""] + [f"- {u}" for u in rest] + [""]
@@ -445,23 +504,36 @@ def run(a, c):
     md += [f"- {names[k]}: work item {i} ({((fetched.get(i) or {}).get('fields') or {}).get('System.WorkItemType', 'not readable')})"
            for k, ids in linked.items() for i in ids] or ["(none)"]
     if tests:
-        md += ["", f"Their test steps: `{stem} - tests.md`."]
+        md += ["", f"Their test steps: `{STEM} - tests.md`."]
     if context:
-        md += ["", f"Their text: `{stem} - context.md`."]
+        md += ["", f"Their text: `{STEM} - context.md`."]
     md.append("")
 
     meta = {"id": a.id, "rev": w.get("rev"), "changed": f.get("System.ChangedDate"), "type": f.get("System.WorkItemType"),
             "title": f.get("System.Title"), "url": link, "api_version": c.api, "linked": linked, "linked_revs": revs,
             "figma": figma, "attachments": attachments, "images": [shown(s) for s in images],
-            "image_files": [name for name, _ in saved if name], "comments": len(cm)}
-    if tests:
-        (out / f"{stem} - tests.md").write_text("\n".join([f"# Test cases linked to {a.id} (existing tests)", ""] + tests),
-                                               encoding="utf-8")
-    if context:
-        (out / f"{stem} - context.md").write_text(
-            "\n".join([f"# Work items linked to {a.id} (context, not its own requirements)", ""] + context), encoding="utf-8")
-    (out / f"{stem}.md").write_text("\n".join(md), encoding="utf-8")
-    (out / f"{stem}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+            "image_files": [name for name, _, _ in saved if name], "comments": len(cm)}
+    files = {
+        " - tests.md": tests and "\n".join([f"# Test cases linked to {a.id} (existing tests)", ""] + tests),
+        " - context.md": context and "\n".join(
+            [f"# Work items linked to {a.id} (context, not its own requirements)", ""] + context),
+        ".md": "\n".join(md),
+        ".json": json.dumps(meta, ensure_ascii=False, indent=2)}
+    files = {tail: re.sub(r"\r\n?", "\n", t) if t else None for tail, t in files.items()}
+    diff = previous.differs(files, saved) if previous.stem else []
+    if previous.stem and not diff:
+        print(f"Unchanged: {out / (previous.stem + '.md')} and its files already hold revision {w.get('rev')}")
+        return
+    stem = previous.free
+    for name, _, raw in saved:
+        if name:
+            (out / name.replace(STEM, stem)).write_bytes(raw)
+    for tail, t in files.items():
+        if t is not None:
+            (out / f"{stem}{tail}").write_text(t.replace(STEM, stem), encoding="utf-8")
+    if diff:
+        print(f"Same revision {w.get('rev')}, but it differs from the previous set in: {', '.join(diff)} "
+              f"(previous: {previous.stem}.md, kept)")
     print(f"Wrote {out / (stem + '.md')}: {meta['type']} {a.id} rev {meta['rev']}, api {c.api}; comments {len(cm)}; "
           + ", ".join(f"{k} {len(v)}" for k, v in linked.items())
           + f"; figma {len(figma)}; attachments {len(attachments)}; inline images {len(images)} ({len(meta['image_files'])} downloaded)")

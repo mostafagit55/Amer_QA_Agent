@@ -94,6 +94,7 @@ def main():
                          + (f" | {r.get('testability_note')}" if mark == "Removed" else ""))
             L.append(f"- {r.get('req_id')} | {r.get('readiness')} | {r.get('status')} | blocks: {block}"
                      f"{' | concerns: ' + lst(concern) if concern else ''} | {r.get('req_type')} | "
+                     f"{'source type: ' + str(r['source_type']) + ' | ' if r.get('source_type') else ''}"
                      f"{r.get('actor', '')} {r.get('operation', '')} | {r.get('statement', '')}")
         L += ["", "### Test design context", ""]
         for r in rows:

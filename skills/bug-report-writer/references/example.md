@@ -4,7 +4,7 @@
 
 > On staging, Add Order screen: logged in as sales.agent01, customer QA-Customer-01, one line with product P-100 quantity 2. I clicked Save twice quickly and two orders were created with different order numbers and the same data. No error appeared. Chrome. Happened 3 times out of 3. Test case TC-ORD-012.
 
-Project context (from the project file): project Shop Portal, Web, modules Orders / Customers, roles Sales Agent / Manager, default environment Staging, Bug ID mode manual, last Bug ID Bug-041, author Ahmed (QA Engineer).
+Project context (from the project file): project Shop Portal, domain Retail, Web, modules Orders / Customers, roles Sales Agent / Manager, default environment Staging, Bug ID mode manual, last Bug ID Bug-041, author Ahmed (QA Engineer).
 
 ## The report
 
@@ -30,7 +30,7 @@ Project context (from the project file): project Shop Portal, Web, modules Order
 ## Notes (in the user's language)
 
 - Severity Major: one submission creates a second order, so order data is wrong; ordering itself still works (click once).
-- Priority P2: an ordinary double click on Save triggers it; raise to P1 if duplicate orders already reach fulfilment.
+- Priority P2: an ordinary double click on Save triggers it; raise to P1 if duplicate orders already reach fulfilment or are charged. The domain (Retail) does not raise it: no loss is known, the extra order can be cancelled.
 - Needs confirming: the build number, the Chrome version and OS, the date observed, and the requirement the test case traces to.
 - Likely cause (informational, not part of the bug): the Save button stays active while the first request is in progress.
 - Retest the same on Edit Order, where the same pattern is likely.
