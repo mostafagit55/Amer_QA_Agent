@@ -248,7 +248,7 @@ ENUMS = {
     ("requirements", "source_type"): {
         "User Story", "Acceptance Criterion", "Business Rule", "Data Dictionary",
         "Metadata", "Conceptual Model", "ERD", "Diagram", "Narrative", "FRS/SRS",
-        "Wireframe", "Existing Test Case", "BA Answer"},
+        "Wireframe", "Existing Test Case", "BA Answer", "Tracker Comment"},
     ("requirements", "req_type"): {
         "Functional", "Validation", "Permission", "Data", "Calculation",
         "Integration", "State", "UI", "Non-Functional", "Constraint"},
