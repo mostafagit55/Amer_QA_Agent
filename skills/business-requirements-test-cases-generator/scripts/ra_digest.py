@@ -64,8 +64,9 @@ def main():
     vu = meta.get("version_update") or {}
     if vu.get("current"):     # Ref 12 step 2: a removal of this version vs an earlier one (its removed_in)
         L += [f"Version update: {vu.get('previous', '?')} -> {vu.get('current')}. A VERSION REMOVED line whose "
-              f"version is not {vu.get('current')} was removed earlier: its tests are already N/A. A VERSION RESTORED "
-              f"line is a behavior this version brought back: the builder restores its N/A tests.", ""]
+              f"version is not {vu.get('current')} was removed earlier: its tests are already N/A - except one removed in "
+              f"a KA- decision or a BA answer: check that its tests are N/A. A VERSION RESTORED "
+              f"line is a behavior brought back: the builder restores its N/A tests.", ""]
 
     L += ["## Findings (Open: flag them, never answer them in a test; Closed with a BA answer: use the answer)", ""]
     for f in (pkg.get("coverage_gaps") or []) + (pkg.get("ambiguities") or []):

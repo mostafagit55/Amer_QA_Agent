@@ -36,7 +36,11 @@ workbook alone lacks the Test Design Context and the derived links), and the pre
      removed: set `version_change: "Restored"`, keep `removed_in` as history (a package from before `removed_in`
      has none: write the version that removed it, once), assess the row again (status,
      testability, readiness, findings) and put it back in its scenario, context and E2E steps. The test-case
-     generator brings its N/A tests back automatically.
+     generator brings its N/A tests back automatically. A row whose `removed_in` names a BA answer or a project
+     decision is not restored because the source still holds its text, old or rewritten: only a later answer or
+     decision brings it back (`ba-answers.md` step 3). When the new version rewrote that text, the row stays Removed
+     with the new `original_text`, and an open Conflict finding quotes the text and the answer: `status` Conflict,
+     the finding in its `blocking_findings`, until the BA answers.
    - **Re-assess, do not mark**, an unchanged requirement the new version contradicts (a diagram or another
      section still shows the removed behavior): it is a Conflict finding within the source (Source authority),
      not a version change.
@@ -44,7 +48,10 @@ workbook alone lacks the Test Design Context and the derived links), and the pre
      text of the new version settled it (leave `ba_answer` for the BA); as in `ba-answers.md` step 3, keep it in
      the `finding_refs` of the rows that cite it as history, take it out of their `blocking_findings`, and assess
      those rows again (E13 / E27). A finding that quotes the old text:
-     update its wording, keep its ID and status. A finding the new version raises gets the next free ID.
+     update its wording, keep its ID and status. An open finding about behavior the new version removed
+     asks about nothing: `status` Closed, `recommended_action` starting "No longer applies: " with the removal; when
+     part of its question is left, reword it to that part. Go through every open finding for this, not only those that
+     cite a Removed row. A finding the new version raises gets the next free ID.
 3. Record every change in `meta.version_update`:
    `{"previous": "<doc v1.2>", "current": "<doc v1.3>", "changes": [{"req_id", "change", "note"}]}` - one entry
    per requirement this version Added, Changed, Removed or Restored, with the same change; a row removed in an earlier

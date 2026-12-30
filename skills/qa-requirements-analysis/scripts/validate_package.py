@@ -59,7 +59,7 @@ Errors (must fix before delivery):
       cites is Closed
   E30 new source version: a requirement's version_change and
       meta.version_update.changes disagree (a Removed row whose removed_in is
-      an earlier version is history and is not listed), a Changed row has no
+      an earlier version, a BA answer or a KA- decision is not listed), a Changed row has no
       previous_statement (or the same text), a Removed row has no removed_in
       (unless listed as Removed in this version's changes),
       is not Not Testable, or is still in a scenario, context, E2E step or
@@ -556,11 +556,17 @@ def main():
 
     def carried(r):
         return r.get("version_change") == "Removed" and vname(r.get("removed_in")) not in ("", current)
+    # Taken out, or brought back, by a BA answer or a project decision (references/ba-answers.md step 3): removed_in
+    # names it, not a source version, so it is no change of this version and need not be listed.
+    by_answer = {r.get("req_id"): r.get("version_change") for r in pkg["requirements"]
+                 if r.get("version_change") in ("Removed", "Restored")
+                 and re.match(r"ka-\d+|ba answer\b", vname(r.get("removed_in")))}
     vchange = {r.get("req_id"): r.get("version_change") for r in pkg["requirements"]
                if r.get("version_change") and not carried(r)}
     listed = {c.get("req_id"): c.get("change") for c in vu.get("changes") or [] if isinstance(c, dict)}
     for rid in sorted(set(vchange) | set(listed), key=str):
-        if vchange.get(rid) != listed.get(rid):
+        if vchange.get(rid) != listed.get(rid) and listed.get(rid) not in (None, by_answer.get(rid)) \
+                or rid not in by_answer and vchange.get(rid) != listed.get(rid):
             hint = (f" (its removed_in {next((x.get('removed_in') for x in pkg['requirements'] if x.get('req_id') == rid), None)!r}"
                     f" is not this version {vu.get('current')!r}: if it was removed now, write removed_in as the current"
                     f" version; if earlier, do not list it again)"
@@ -616,7 +622,7 @@ def main():
                                f"source brought the behavior back")
             elif vc == "Restored":
                 err("E31", f"{rid} is Restored but was not Removed in the previous version")
-            elif vc == "Removed" and current and vname(r.get("removed_in")) not in ("", current):
+            elif vc == "Removed" and current and rid not in by_answer and vname(r.get("removed_in")) not in ("", current):
                 # empty is E30's case (allowed only when listed in this version's changes, pre-removed_in packages)
                 err("E31", f"{rid} is removed in this version (it was not Removed before) - removed_in must be "
                            f"{vu.get('current')!r}, and the row listed in meta.version_update.changes")

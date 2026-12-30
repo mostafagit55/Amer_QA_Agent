@@ -319,3 +319,13 @@ From the API (Petstore OpenAPI) and mobile (Arabic PDF user guide) trials.
   (a repeating row, a drop-down cell of a template) or in custom XML; they were left
   out of `source.md` with no warning. Only the built-in Word reader was affected. A
   source without them gives the same map. The generator's copy is the same file.
+
+## v6.9.11 - answers that change or take behavior out (2026-12-30)
+- `ba-answers.md`: an answer that replaces one applied before corrects every row the
+  old answer shaped; an answer that takes a requirement out of scope marks it Removed
+  (`removed_in` names the answer) or narrows it, and is never a row to test.
+- `ba-answers.md`, `new-version.md`: an open finding about behavior that no longer
+  exists is closed as "No longer applies: ...", so the BA is not asked about it.
+- Validator: a requirement taken out or brought back by a BA answer or a `KA-` decision
+  needs no `version_update` entry, also in the same run as a new source version.
+- Found in trials of decisions and new versions on earlier runs.

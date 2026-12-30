@@ -45,9 +45,10 @@ For the work item:
    something else differs (a linked item, an image, a comment): then it writes a further set,
    `workitem-<N> rev<R> fetch 2...`, and prints which parts differ (§3):
    - `workitem-<N> rev<R>.md` - the work item itself, with its comments;
-   - `workitem-<N> rev<R> - tests.md` - its linked test cases with their steps, shared steps
-     expanded in place;
-   - `workitem-<N> rev<R> - context.md` - parent, children, related and other linked items;
+   - `workitem-<N> rev<R> - tests.md` - its linked test cases with their steps, whatever the
+     link (Tested By, child, related), shared steps expanded in place;
+   - `workitem-<N> rev<R> - context.md` - parent, children, related and other linked items
+     that are not test cases;
    - `workitem-<N> rev<R> - image <K>.<ext>` - the images inside the texts, numbered as in
      the text (`[image 1: …]`);
    - `workitem-<N> rev<R>.json` - revision, linked items and shared steps with their

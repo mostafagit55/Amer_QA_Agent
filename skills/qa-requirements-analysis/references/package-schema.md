@@ -64,8 +64,10 @@ file explains them. `assets/example-package.json` is a complete small example
 - Every finding - gap or ambiguity - carries a `clarification_question` (E2).
 - `version_change` (optional, requirements): `Added`, `Changed`, `Removed` or `Restored` (a removed behavior the
   source brings back; it keeps `removed_in` as history) -
-  set only when a new version of the source is analyzed
-  (`references/new-version.md`); a Changed row also carries
+  set when a new version of the source is analyzed
+  (`references/new-version.md`), and when a BA answer or project decision takes a
+  requirement out or brings it back (`references/ba-answers.md` step 3: `removed_in` names
+  the answer or decision, and the row needs no `version_update` entry); a Changed row also carries
   `previous_statement`, the previous statement word for word; a Removed row carries
   `removed_in`, the version that removed it, and keeps both in every later version. Every row marked by this version
   is listed in `meta.version_update.changes` (`req_id`, `change`, `note`) with

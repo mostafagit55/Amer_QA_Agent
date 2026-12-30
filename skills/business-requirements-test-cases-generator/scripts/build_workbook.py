@@ -698,6 +698,15 @@ def main():
             r.pop("Coverage Note", None)
             print(f"INFO  {r.get('Requirement ID')}: dropped its 'N/A: removed' note (the RA marks it Restored); if no "
                   f"test covers it yet, write an UNDEFINED: or BLOCKED: note instead (Ref 12)")
+    if args.ra and "Requirement Analysis" in wb.sheetnames:   # brought back, but only the Removed mark was cleared
+        _, removed_now = ra_version_marks(wb)
+        ra_ids = {str(x[0]).strip() for x in wb["Requirement Analysis"].iter_rows(min_row=2, max_col=1, values_only=True)
+                  if x and x[0]}
+        for r in rtm:
+            rid = str(r.get("Requirement ID")).strip()
+            if rid in ra_ids - removed_now and re.match(r"\s*N/A\s*:\s*removed", str(r.get("Coverage Note") or ""), re.I):
+                print(f"WARN  {rid}: the RTM says it was removed, but the RA holds it as a live requirement - its tests stay "
+                      f"N/A. If the behavior came back, mark it Restored in the RA (Ref 12); otherwise correct the note")
     api_ops = set()
     if args.source_ids and Path(args.source_ids).is_file():
         src = json.loads(Path(args.source_ids).read_text(encoding="utf-8"))

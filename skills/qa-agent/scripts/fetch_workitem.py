@@ -14,7 +14,8 @@ writes a further set named "workitem-<id> rev<N> fetch 2", "fetch 3" ...:
   workitem-<id> rev<N>.md          the work item itself: fields, description, acceptance criteria,
                                    other text fields, comments, Figma links, attachments and
                                    inline images, other links, and the list of linked items
-  workitem-<id> rev<N> - tests.md  the linked test cases with their steps (existing tests)
+  workitem-<id> rev<N> - tests.md  the linked test cases with their steps (existing tests), whatever
+                                   the link: Tested By, child, related ...
                                    (shared steps are read and expanded in place)
   workitem-<id> rev<N> - image <K>.<ext>  the images inside the text, numbered as in the text
   workitem-<id> rev<N> - context.md  parent (with its comments), children, related and other
@@ -273,7 +274,7 @@ class Previous:
         diff = [name for name, tail in SET_FILES if plain(self.read(tail)) != plain(new[tail])]
         if "work item" in diff and own(self.read(".md")) == own(new[".md"]):
             diff.remove("work item")
-            diff.append("linked items' images or Figma links")
+            diff.append("lines about linked items")
         # "image_files" was not written before 1.0.12: without images that is no difference
         if {"image_files": []} | self.facts() != json.loads(new[".json"]):
             diff.append("facts")
@@ -460,8 +461,13 @@ def run(a, c):
     own_images = len(images)
 
     tests, context = [], []
+    # teams link a story's test cases as Tested By, but also as its children or as related items
+    def is_test(i):
+        return ((fetched.get(i) or {}).get("fields") or {}).get("System.WorkItemType") == "Test Case"
+    test_ids = list(dict.fromkeys((linked.get("tested_by") or []) + [
+        i for kind, ids in linked.items() if kind != "parent" for i in ids if is_test(i)]))
     for kind, title in (("tested_by", "Linked test cases"),) + CONTEXT:
-        ids = linked.get(kind) or []
+        ids = test_ids if kind == "tested_by" else [i for i in linked.get(kind) or [] if i not in test_ids]
         if not ids:
             continue
         target = tests if kind == "tested_by" else context
@@ -473,7 +479,7 @@ def run(a, c):
                 continue
             xf = x.get("fields", {})
             target += [f"### {xf.get('System.WorkItemType', '')} {i}: {xf.get('System.Title', '')}", ""] + field_block(xf) + [""]
-            if kind == "tested_by" or xf.get("System.WorkItemType") == "Test Case":
+            if kind == "tested_by" or is_test(i):
                 st = steps(xf.get("Microsoft.VSTS.TCM.Steps"), images, shared)
                 target += (["#### Steps", ""] + st + [""]) if st else []
             target += body(xf, "####", images)
@@ -481,7 +487,7 @@ def run(a, c):
                 pc = comments(c, i)
                 if pc:
                     target += ["#### Comments", ""] + [f"- {who} ({when}): {text(t, images)}" for who, when, t in pc] + [""]
-            note_figma(f"{kind} {i}", *xf.values())
+            note_figma(f"{'test case' if kind == 'tested_by' else kind} {i}", *xf.values())
 
     for ref, x in shared.items():
         note_figma(f"shared steps {ref}", *((x or {}).get("fields") or {}).values())
@@ -536,7 +542,7 @@ def run(a, c):
               f"(previous: {previous.stem}.md, kept)")
     print(f"Wrote {out / (stem + '.md')}: {meta['type']} {a.id} rev {meta['rev']}, api {c.api}; comments {len(cm)}; "
           + ", ".join(f"{k} {len(v)}" for k, v in linked.items())
-          + f"; figma {len(figma)}; attachments {len(attachments)}; inline images {len(images)} ({len(meta['image_files'])} downloaded)")
+          + f"; test cases {len(test_ids)}; figma {len(figma)}; attachments {len(attachments)}; inline images {len(images)} ({len(meta['image_files'])} downloaded)")
 
 
 def main():

@@ -20,7 +20,8 @@ workbook. **Without an RA**, compare the two source versions section by section 
    `work/ra_digest.md` (SKILL.md V6.3): a marked requirement has a `VERSION ADDED / CHANGED / REMOVED / RESTORED` line, with
    the previous statement on a changed one.
 2. For every changed item (with an RA: every requirement whose `version_change` is set, except a Removed row
-   whose `removed_in` is an earlier version - its tests were set N/A then). Look beyond the
+   whose `removed_in` is an earlier version - its tests were set N/A then; one whose `removed_in` names a BA answer or
+   a decision `KA-NNN` counts as removed now while a live test still traces to it). Look beyond the
    tests that trace to it: a new or changed rule also changes every existing test that performs the same action
    (a BRD v1.3: "the area manager must enter Remarks when returning" changed every area-manager return test, wherever it traced), and a
    requirement whose readiness or findings the update changed (a new Conflict) gets its tests re-checked even
@@ -58,6 +59,11 @@ workbook. **Without an RA**, compare the two source versions section by section 
      Reason that names neither the requirement nor the removal (for example "superseded by TC-…"). With an RA, a live test may not trace a requirement the RA marks
      Removed (the builder refuses it), and an `N/A:` Coverage Note belongs only on a Not Covered row (the
      validator refuses it elsewhere).
+   - **A question about removed behavior** - go through every open row of `Coverage Gaps` and `Ambiguities` (without an
+     RA) and `TC Clarifications`: when the behavior it asks about no longer exists, keep the row and its ID, start its
+     question (`Clarification Required`; the `Description` in a tab without a question) with `No longer applies (<what
+     removed it>): `, leave `BA Answer` empty, and do not count it as open for the BA. A `Status` column, when the tab has one,
+     is set to Closed. A live test's GAP flag that names it is removed. When part of the question is left, reword it to that part. With an RA, its own findings are closed there.
    - A recommendation the new version turns into documented behavior moves to Detailed Test Cases with a new ID;
      the recommendation stays with Status N/A and `N/A Reason` "moved to TC-…", its rationale row kept.
    - A finding the updated RA closed (the new version settled it): remove its GAP flags from the tests and write
