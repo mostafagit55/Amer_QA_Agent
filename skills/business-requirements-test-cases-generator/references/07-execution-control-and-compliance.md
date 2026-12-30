@@ -218,7 +218,7 @@ Reconcile at three levels; a pass at one level does not imply a pass at the next
 
 ### Level 1 — Requirement Coverage
 
-Each applicable requirement has at least one valid test or an explicit coverage gap. Requirement coverage % counts Covered requirements only; Partially covered % is reported separately, both over the requirements excluding `dependency only:` rows (owner decision, 2026-11-30, ISTQB FL v4.0.1 §4.2; Ref 05 §13).
+Each applicable requirement has at least one valid test or an explicit coverage gap. Requirement coverage % counts Covered requirements only; Partially covered % is reported separately, both over the requirements excluding `dependency only:` rows and removed requirements (owner decision, 2026-11-30, ISTQB FL v4.0.1 §4.2; Ref 05 §13).
 
 ### Level 2 — Coverage Obligation Coverage
 

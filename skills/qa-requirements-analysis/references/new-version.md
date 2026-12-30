@@ -30,12 +30,16 @@ workbook alone lacks the Test Design Context and the derived links), and the pre
      `testability: "Not Testable"`, `readiness: "NOT READY"`, and say what removed
      it in `testability_note`; it needs no blocking finding (E12 allows that for Removed). Take it out of every
      row that cites it - scenarios' `covered_req_ids`, contexts' `req_ids`, E2E steps' `req_refs`, permission,
-     workflow and dependency `source_refs` (a removed requirement is not tested; E30 checks all of them). An E2E
-     step whose only requirement was removed is reworded to the new behavior or dropped from its flow.
+     workflow and dependency `source_refs` (a removed requirement is not tested; E30 checks all of them), and reword a risk that asks to test it. An E2E
+     step whose only requirement was removed is reworded to the new behavior or dropped from its flow. A scenario
+     left with no requirement keeps its row and ID (owner decision, 2026-12-30): `covered_req_ids` empty, `status`
+     "Removed", and `description` starting "Removed with RA-NNN (<what `removed_in` says>). " before its old text. A
+     context left with no requirement is dropped: it is not in the workbook and nothing cites its ID.
    - **Restored** (owner decision, 2026-11-17) - the new version brings back a behavior an earlier version
      removed: set `version_change: "Restored"`, keep `removed_in` as history (a package from before `removed_in`
      has none: write the version that removed it, once), assess the row again (status,
-     testability, readiness, findings) and put it back in its scenario, context and E2E steps. The test-case
+     testability, readiness, findings) and put it back in its scenario, context and E2E steps. A scenario marked Removed
+     with it loses the "Removed with …" words and its status is derived again. The test-case
      generator brings its N/A tests back automatically. A row whose `removed_in` names a BA answer or a project
      decision is not restored because the source still holds its text, old or rewritten: only a later answer or
      decision brings it back (`ba-answers.md` step 3). When the new version rewrote that text, the row stays Removed

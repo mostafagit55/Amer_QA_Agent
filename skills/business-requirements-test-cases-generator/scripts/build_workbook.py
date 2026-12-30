@@ -185,7 +185,7 @@ def restore_from_ra(wb, tests):
             if still:
                 t["Requirement Traceability"] = ", ".join(x for x in ids if x not in removed)
             if not str(t.get("Change Reason") or "").strip():
-                t["Change Reason"] = (f"{', '.join(hit)} Restored in the RA: the source brought the behavior back"
+                t["Change Reason"] = (f"{', '.join(hit)} Restored in the RA: the source or a BA answer brought the behavior back"
                                       + (f"; {', '.join(still)} still Removed, dropped from the traceability" if still else ""))
             back.append(str(t.get("Test Case ID")))
             if not named:      # feedback 2026-11-22: right by Ref 12 (N/A only when every trace was removed), but look
@@ -508,23 +508,31 @@ def bucket(field, value):
     return text
 
 
-def statistics(tcs, recs, rtm=(), charters=()):
+def statistics(tcs, recs, rtm=(), charters=(), ra_live=frozenset(), ra_removed=frozenset()):
     rows = [{"Measure": "Total Test Cases", "Value": len(tcs)},
             {"Measure": "Additional Edge Cases", "Value": len(recs)}]
     if charters:
         rows.append({"Measure": "Exploratory Charters", "Value": len(charters)})
     # Ref 05 §13: requirement coverage from the RTM, one decimal. Coverage % counts Covered only; Partially Covered
     # is its own % (owner decision 2026-11-30, ISTQB). Out-of-scope source IDs are not RTM rows, so are not counted;
-    # `dependency only:` rows are left out of the counts and both % and reported as their own count (2026-11-30).
+    # `dependency only:` rows are left out of the counts and both % and reported as their own count (2026-11-30);
+    # so are removed requirements (Ref 12): there is nothing left to cover (2026-12-30).
     if rtm:
         dep = [r for r in rtm if re.match(r"\s*dependency only\s*:", str(r.get("Coverage Note") or ""), re.I)]
-        own = [r for r in rtm if r not in dep]
+        # With an RA its Removed mark decides; the note decides for a row the RA does not hold (or without an RA).
+        rid = lambda r: str(r.get("Requirement ID")).strip()
+        removed = [r for r in rtm if str(r.get("Coverage Status") or "").strip() == "Not Covered" and rid(r) not in ra_live
+                   and (rid(r) in ra_removed or re.match(r"\s*N/A\s*:\s*removed", str(r.get("Coverage Note") or ""), re.I))]
+        removed = [r for r in removed if r not in dep]
+        own = [r for r in rtm if r not in dep and r not in removed]
         status = Counter(str(r.get("Coverage Status") or "").strip() for r in own)
         rows.append({"Measure": "Requirements in the RTM", "Value": len(rtm)})
         for k in ("Covered", "Partially Covered", "Not Covered"):
             rows.append({"Measure": f"Requirements: {k}", "Value": status.get(k, 0)})
         if dep:
             rows.append({"Measure": "Dependency-only rows (count)", "Value": len(dep)})
+        if removed:
+            rows.append({"Measure": "Removed requirements (count)", "Value": len(removed)})
         if own:
             rows.append({"Measure": "Requirement coverage (Covered, %)",
                          "Value": round(100 * status.get("Covered", 0) / len(own), 1)})
@@ -698,13 +706,15 @@ def main():
             r.pop("Coverage Note", None)
             print(f"INFO  {r.get('Requirement ID')}: dropped its 'N/A: removed' note (the RA marks it Restored); if no "
                   f"test covers it yet, write an UNDEFINED: or BLOCKED: note instead (Ref 12)")
+    ra_live, removed_now = set(), set()
     if args.ra and "Requirement Analysis" in wb.sheetnames:   # brought back, but only the Removed mark was cleared
         _, removed_now = ra_version_marks(wb)
         ra_ids = {str(x[0]).strip() for x in wb["Requirement Analysis"].iter_rows(min_row=2, max_col=1, values_only=True)
                   if x and x[0]}
+        ra_live = ra_ids - removed_now
         for r in rtm:
             rid = str(r.get("Requirement ID")).strip()
-            if rid in ra_ids - removed_now and re.match(r"\s*N/A\s*:\s*removed", str(r.get("Coverage Note") or ""), re.I):
+            if rid in ra_live and re.match(r"\s*N/A\s*:\s*removed", str(r.get("Coverage Note") or ""), re.I):
                 print(f"WARN  {rid}: the RTM says it was removed, but the RA holds it as a live requirement - its tests stay "
                       f"N/A. If the behavior came back, mark it Restored in the RA (Ref 12); otherwise correct the note")
     api_ops = set()
@@ -745,7 +755,7 @@ def main():
     if log is not None:
         write_tab(wb, "Test Change Log", LOG_COLS, log, {"Before": 50, "After": 50, "Reason": 40})
     if data.get("statistics", True) and "Test Statistics" not in (data.get("tabs") or {}):
-        write_tab(wb, "Test Statistics", ["Measure", "Value"], statistics(tcs, recs, rtm, charters), {"Measure": 40, "Value": 12})
+        write_tab(wb, "Test Statistics", ["Measure", "Value"], statistics(tcs, recs, rtm, charters, ra_live, removed_now), {"Measure": 40, "Value": 12})
     wb.save(out)
     print(f"Wrote {out}: {len(tcs)} test cases, {len(recs)} additional edge cases, {len(charters)} charters, {len(rtm)} RTM rows, "
           f"tabs: {', '.join(wb.sheetnames)}")

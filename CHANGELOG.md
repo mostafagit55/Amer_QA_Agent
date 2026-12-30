@@ -3,6 +3,13 @@
 The bundled skills keep their own changelogs in their folders. Versions before 1.0.12 are
 in the Git history.
 
+## 1.0.17 (2026-12-30)
+
+- Test cases: a removed requirement no longer lowers the coverage percentage; it is counted on its
+  own line, `Removed requirements (count)` (#27).
+- Requirement analysis v6.9.12: a scenario whose every requirement was removed keeps its row and ID
+  with status Removed, and no test is designed for it (#27).
+
 ## 1.0.16 (2026-12-30)
 
 - Azure: a story's test cases are read as existing tests whatever the link - Tested By, child or

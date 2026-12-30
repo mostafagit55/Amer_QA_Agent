@@ -113,6 +113,9 @@ def main():
         if scen:
             L += ["", "### Main test scenarios (RA)", ""]
             for s in scen:
+                if s.get("status") == "Removed":
+                    L.append(f"- {s.get('scenario_id')} REMOVED - design no test: {s.get('title')} | {s.get('description', '')}")
+                    continue
                 L.append(f"- {s.get('scenario_id')} [{s.get('scenario_type')}, {s.get('qa_priority')}, {s.get('status')}] "
                          f"{s.get('title')} - covers {lst(s.get('covered_req_ids'))} | pre: {s.get('preconditions', '')} "
                          f"| findings: {lst(s.get('finding_refs'))}")

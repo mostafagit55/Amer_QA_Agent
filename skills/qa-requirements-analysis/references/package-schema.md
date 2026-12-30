@@ -141,7 +141,8 @@ derive_risk_level, load_package` gives the same rules the validator uses.
 - `testability`: Testable, Partially Testable, Not Testable
 - `qa_priority`, `likelihood`, `impact`: High, Medium, Low
 - `severity`, `risk_level`: Critical, High, Medium, Low
-- scenario / e2e `status`: Ready, Partially Blocked, Blocked
+- scenario / e2e `status`: Ready, Partially Blocked, Blocked; a scenario whose every
+  requirement was removed: Removed (written, not derived; `new-version.md` step 2)
 - `access`: Allowed, Denied, Conditional, Undefined
 - `consistency`: Consistent, Mismatch, Missing in ERD, Missing in Data Dictionary, Missing in Conceptual Model, Not Verifiable
 - `existing_tc_coverage`: Covered, Partially Covered, Not Covered, N/A

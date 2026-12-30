@@ -43,7 +43,7 @@ workbook. **Without an RA**, compare the two source versions section by section 
    - **Removed** — every test whose traceability holds only removed requirements is set `"Status": "N/A"` with
      `"N/A Reason"` ("BRD v1.3 removed UC003-AC14"). A test that still traces to a live requirement stays and is
      updated instead. Its RTM row stays: Coverage Status Not Covered, Test Case IDs "—", Coverage Note
-     `N/A: removed in <version>` (Ref 05 §25.1). A new requirement's RTM row goes at the end of the RTM.
+     `N/A: removed in <version>` (Ref 05 §25.1); it leaves the coverage percentages by that note (Ref 05 §13). A new requirement's RTM row goes at the end of the RTM.
    - **Restored** (owner decision, 2026-11-17) — the RA marks a requirement Restored when the source brings back
      a behavior an earlier version removed. With `--ra` and `--previous`, the builder sets its N/A tests (those set
      N/A because of the removal, not a moved recommendation) back to Not Executed, clears the N/A Reason, and logs

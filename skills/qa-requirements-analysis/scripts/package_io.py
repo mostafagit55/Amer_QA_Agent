@@ -282,7 +282,7 @@ ENUMS = {
         "Data Integrity", "UI", "Non-Functional"},
     ("test_scenarios", "basis"): {"Explicit", "Derived", "Recommended"},
     ("test_scenarios", "qa_priority"): {"High", "Medium", "Low"},
-    ("test_scenarios", "status"): {"Ready", "Partially Blocked", "Blocked"},
+    ("test_scenarios", "status"): {"Ready", "Partially Blocked", "Blocked", "Removed"},
     ("e2e_flows", "status"): {"Ready", "Partially Blocked", "Blocked"},
     ("coverage_gaps", "category"): {
         "Missing Requirement", "Missing Data Definition", "Missing Negative Path",

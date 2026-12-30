@@ -41,7 +41,7 @@ VALUE_FILLS = {
     "Ambiguous": "FFF2CC", "Partially Blocked": "FFF2CC", "Partially Testable": "FFF2CC",
     "Conditional": "FFF2CC", "Partially Covered": "FFF2CC",
     "Conflict": "F8CBAD", "Gap": "F8CBAD", "Undefined": "F8CBAD", "Mismatch": "F8CBAD",
-    "Not Testable": "F8CBAD", "Not Covered": "F8CBAD", "Denied": "EDEDED",
+    "Not Testable": "F8CBAD", "Not Covered": "F8CBAD", "Denied": "EDEDED", "Removed": "EDEDED",
     "Blocked": "FF9999",
     "READY": "E2EFDA", "PARTIALLY READY": "FFF2CC", "NOT READY": "F8CBAD",
     # severities / levels

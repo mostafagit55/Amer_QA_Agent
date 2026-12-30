@@ -35,11 +35,11 @@ An Additional Edge Case is listed in Test Case IDs but never covers (2026-11-20)
 
 The builder computes the totals in the `Test Statistics` tab, never as rows of the RTM (every RTM row is a requirement with a Requirement Type): requirements in the RTM, how many are Covered, Partially Covered and Not Covered, and two percentages, one decimal (owner decision, 2026-11-30, ISTQB FL v4.0.1 §4.2: coverage is the items fully exercised divided by all items):
 
-Requirement coverage % = Covered requirements ÷ requirements in the RTM excluding `dependency only:` rows × 100
+Requirement coverage % = Covered requirements ÷ requirements in the RTM excluding `dependency only:` rows and removed requirements × 100
 
 Partially covered % = Partially Covered requirements ÷ the same denominator × 100 (its own measure, never added to requirement coverage)
 
-`dependency only:` rows (out-of-scope use cases linked to a scoped run, Ref 10 §34.5) are left out of both percentages and of the Covered / Partially Covered / Not Covered counts, and reported as their own measure, `Dependency-only rows (count)` (owner decision, 2026-11-30).
+`dependency only:` rows (out-of-scope use cases linked to a scoped run, Ref 10 §34.5) are left out of both percentages and of the Covered / Partially Covered / Not Covered counts, and reported as their own measure, `Dependency-only rows (count)` (owner decision, 2026-11-30). Removed requirements (Not Covered, and marked Removed in the RA - without an RA, Coverage Note `N/A: removed …`, Ref 12) are left out the same way - there is nothing left to cover - and reported as `Removed requirements (count)` (owner decision, 2026-12-30). Any other `N/A:` row stays in the count. When no other row is left, there is no percentage.
 
 ---
 
