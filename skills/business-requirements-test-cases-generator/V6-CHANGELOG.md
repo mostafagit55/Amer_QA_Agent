@@ -744,3 +744,8 @@ attempt-without-the-screen tests are unchanged.
   N/A Reason in an update), and it names its Module.
 - Validator warning, never a failure: a step that leaves several fields empty, or a
   test that empties the same field in two steps (Ref 03 Mandatory and Unique Fields).
+
+**Work item State in the source map (2026-12-30)**
+- `map_source.py` (the RA's copy, v6.9.8): a tracker work item's State counts as its
+  document status in the document-control markers. IDs, sections and statements are
+  unchanged.

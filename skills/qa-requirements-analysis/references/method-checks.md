@@ -132,7 +132,8 @@ meaning. Group them into one or two Low findings unless one actually changes
 behavior.
 
 **C13 Document control.** Look for the source's version, date, author,
-approval and status. Record what you found in `meta.document_control`
+approval and status (for a tracker work item: its revision, changed date and
+State). Record what you found in `meta.document_control`
 (with a short `notes` line). When they are missing — or the file is named
 "draft" while the content reads as final — that is a finding: an analysis
 baselined on a document nobody approved carries a risk the reader must
@@ -177,6 +178,12 @@ does not contain is an `Undocumented Behavior` finding: the behaviour may be
 intended, but it is not yet a requirement. An open question with no answer is
 an `Undefined` finding. Trace the comments section by `source_section`, or list
 it in `meta.non_testable_sections` when no comment bears on behaviour.
+The comments of a tracker work item (its `Comments` section) follow the same rule.
+When behaviour stated only in one gets a requirement row, the row has `source_type`
+"Tracker Comment", `source_ref` the work item and the comment's author and date, the
+comment's words as `original_text`, and names the finding in `blocking_findings`, so it is
+not READY until the BA confirms it. A comment that contradicts the item's own text is a
+Conflict finding; the text stays the baseline.
 
 **Record what each pass produced.** After the checks, write
 `meta.analysis_passes`: one line per check actually run (`check`,

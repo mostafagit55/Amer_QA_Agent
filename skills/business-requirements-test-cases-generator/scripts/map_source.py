@@ -24,7 +24,8 @@ Map the source documents before analysis. One command produces three files:
                   ever names raise W7
     "doc_control" version / date / author / approval / status found as labels
                   ("Version: 1.2", a revision-history table) on the cover page
-                  or in a revision-history / document-control section;
+                  or in a revision-history / document-control section, or
+                  a tracker work item's State (its status);
                   the analysis records what it found in meta.document_control (E20)
     "embedded"    files embedded inside the document (spreadsheets, CSVs, scripts,
                   OLE objects) extracted to <out>/embedded/. They are part of the
@@ -721,6 +722,10 @@ DOC_LABEL_RX = {k: re.compile(rf"(?:{rx})", re.I) for k, rx in DOC_LABELS.items(
 DOC_CONTROL_SECTION = re.compile(
     r"(?i)revision|version\s+history|change\s+(?:log|history)|document\s+(?:control|information|history)"
     r"|\u0633\u062c\u0644 \u0627\u0644\u062a\u0639\u062f\u064a\u0644\u0627\u062a|\u0633\u062c\u0644 \u0627\u0644\u0625\u0635\u062f\u0627\u0631\u0627\u062a|\u0645\u0639\u0644\u0648\u0645\u0627\u062a \u0627\u0644\u0648\u062b\u064a\u0642\u0629")
+# A work item saved from a tracker (QA Agent fetch_workitem.py): its header links to the item. Only there is
+# "State" the document's status - in a specification it is as likely a field of an address.
+WORK_ITEM_LINK = re.compile(r"^-\s*Link:\s*\S+/_workitems/edit/\d+\s*$", re.I | re.M)
+WORK_ITEM_STATE = re.compile(r"^-\s*State:[ \t]*\S", re.I | re.M)
 DRAFT_WORD = re.compile(r"(?i)\bdraft\b|\u0645\u0633\u0648\u062f\u0629")
 
 
@@ -842,6 +847,9 @@ def doc_control(text: str, file_name: str):
             for k, rx in DOC_LABEL_RX.items():
                 if _is_label(m.group(1), rx):
                     found[k] = True
+    header = re.split(r"^##\s", text, maxsplit=1, flags=re.M)[0]
+    if WORK_ITEM_LINK.search(header) and WORK_ITEM_STATE.search(header):
+        found["status"] = True
     if not found["status"]:                                     # "DRAFT" stamped on the cover page
         found["status"] = any(DRAFT_WORD.search(l) for l in lines[:15])
     found["draft_in_file_name"] = bool(re.search(r"(?i)draft", file_name))

@@ -55,7 +55,7 @@ For the work item:
 4. **How the skill uses the files:**
    - `workitem-<N> rev<R>.md` is the source (a user story, its rank in the skill's source
      table). Its comments are read: what is only in a comment follows the skill's own rule
-     for it (the RA's check for answers and changes found only in comments, C16);
+     for it (the RA's check for answers and changes found only in comments, C16; `source_type` "Tracker Comment");
    - `- tests.md` is the existing test cases, a source of its own at the rank of existing
      tests: it is mapped with the work item, the RA maps its test cases against the
      requirements (existing tests), and its sections go in `meta.non_testable_sections` with

@@ -149,7 +149,8 @@ derive_risk_level, load_package` gives the same rules the validator uses.
   Data Dictionary, Metadata, Conceptual Model, ERD, Diagram (a workflow
   chart, BPMN or other drawing inside a document), Narrative, FRS/SRS,
   Wireframe, Existing Test Case, BA Answer (a requirement added from the
-  BA's answer to a finding)
+  BA's answer to a finding), Tracker Comment (behaviour stated only in a
+  comment of a work item, C16)
 - `req_type`: Functional, Validation, Permission, Data, Calculation,
   Integration, State, UI, Non-Functional, Constraint
 - `rule_type`: Validation, Mandatory Field, Uniqueness, Date Constraint, State Constraint, Referential Integrity, Permission, Calculation, Filtering, System Constant, Default Value, Edit Restriction, Delete Restriction

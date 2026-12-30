@@ -3,6 +3,11 @@
 The bundled skills keep their own changelogs in their folders. Versions before 1.0.12 are
 in the Git history.
 
+## 1.0.14 (2026-12-30)
+
+- Requirement analysis v6.9.8: a source type for behaviour stated only in a work item comment
+  (#8); a work item's State counts as its document status (#9).
+
 ## 1.0.13 (2026-12-30)
 
 - Test-case generator: an update refuses a dropped or renumbered exploratory charter and logs

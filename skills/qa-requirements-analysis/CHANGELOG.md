@@ -299,3 +299,10 @@ From the API (Petstore OpenAPI) and mobile (Arabic PDF user guide) trials.
   on an RA no longer names it two ways. The `basis` value stays `Recommended`; a
   title that already carries a label is left as written; a title that only
   starts with the word "Recommended" now gets the label (it was skipped before).
+
+## v6.9.8 - work items read from a tracker (2026-12-30)
+- Requirement `source_type` "Tracker Comment": behaviour stated only in a comment of a
+  work item. The finding of C16 is still raised; the row cites it.
+- `map_source.py`: a work item's State counts as its document status in the
+  document-control markers (C13). Only in the header of a saved work item: a "State"
+  field in a specification is not a status. The generator's copy is the same file.

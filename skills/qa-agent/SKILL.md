@@ -21,8 +21,8 @@ starts only when the user says so.
 
    | Skill | Changelog | Version | Fingerprint |
    |---|---|---|---|
-   | `qa-requirements-analysis` | `CHANGELOG.md` | v6.9.7 | `09ebd32301e4` |
-   | `business-requirements-test-cases-generator` | `V6-CHANGELOG.md` | v6 (2026-12-30, charter checks) | `c38ffa959491` |
+   | `qa-requirements-analysis` | `CHANGELOG.md` | v6.9.8 | `b2fde5f5268b` |
+   | `business-requirements-test-cases-generator` | `V6-CHANGELOG.md` | v6 (2026-12-30, charter checks) | `34b941a628ba` |
    | `bug-report-writer` | `CHANGELOG.md` | v2.1 | `38d9013ebef4` |
 
    A missing skill or a different fingerprint means the bundled copy is incomplete:
