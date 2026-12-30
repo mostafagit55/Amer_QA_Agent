@@ -757,3 +757,12 @@ attempt-without-the-screen tests are unchanged.
   are reported beside the map (Ref 10 §34.1). IDs, sections and statements are unchanged.
 - `map_source.py` (the RA's copy, v6.9.10): table rows and cells inside Word content controls
   are read; they were left out with no warning.
+
+**Answers that change or take behavior out, pointless questions (2026-12-30)**
+- Ref 11: an answer that replaces one applied before (its tests carry no GAP flag), an
+  answer that takes behavior out of scope, and "look beyond" for a changed rule.
+- Ref 12: an open question about removed behavior is marked `No longer applies (...)`
+  and not counted as open; a requirement removed by an answer or a decision counts as removed now.
+- Ref 05 §21.9: a charter whose area is only partly defined stays and is narrowed.
+- Builder: a WARN when the RTM says a requirement was removed but the RA holds it as live.
+- Found in trials on earlier runs.

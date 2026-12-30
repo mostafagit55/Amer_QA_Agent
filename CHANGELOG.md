@@ -3,6 +3,19 @@
 The bundled skills keep their own changelogs in their folders. Versions before 1.0.12 are
 in the Git history.
 
+## 1.0.16 (2026-12-30)
+
+- Azure: a story's test cases are read as existing tests whatever the link - Tested By, child or
+  related. Test cases linked as children were read as background only.
+- A decision or BA answer that changes after it was applied now corrects the analysis and the tests
+  made from the old one.
+- Questions about behavior that was removed are closed as "No longer applies" and no longer go to
+  the BA.
+- A new document version that still holds the old text of a decision keeps the decision; one that
+  changed that text to something else becomes a question for the BA.
+- An out-of-scope decision marks the requirement removed (or narrows it), so no tests are written for it.
+- Requirement analysis v6.9.11.
+
 ## 1.0.15 (2026-12-30)
 
 - Reading a work item again at the same revision: a changed linked item, an image that failed

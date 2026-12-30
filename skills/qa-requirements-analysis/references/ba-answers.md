@@ -27,7 +27,8 @@ to the test-case generator.
    point it answers (Source authority).
 3. Apply each answer that is not pending, one finding at a time. The
    finding's own row keeps its description and question; only `ba_answer`
-   and `status` change, and a Closed finding stays in its tab.
+   and `status` change (more only where a bullet below says so), and a Closed
+   finding stays in its tab.
    - **It settles the finding's question** → `status` Closed — also for a
      Conflict, where the answer picks or replaces one side. Then update
      **every row that cites the finding**, keeping the finding in
@@ -54,6 +55,32 @@ to the test-case generator.
      Explicit and confidence High (the BA stated it), module and the other
      fields assessed like any other row, placed in a Test Design Context
      (E11) and a scenario (E8).
+   - **It replaces an answer applied before** (the finding is Closed and its
+     `ba_answer` says something else) → write the new answer, and correct every
+     row the old one shaped: the rows that cite the finding, and the "BA Answer"
+     requirement made from it (same `RA-NNN`, new statement, `source_ref` naming
+     the new answer). Compare each
+     statement with the new answer; nothing flags them, since the finding was
+     closed.
+   - **It takes behavior out** (out of scope, dropped) → when the whole
+     requirement goes: `version_change` "Removed" with `removed_in` naming the
+     answer (`BA answer to <finding ID>`, or the decision `KA-NNN`), the other
+     fields and the rows that cite it as `new-version.md` step 2 says for Removed;
+     it is not listed in `meta.version_update`, which is for source versions. When
+     only a part goes: narrow the statement to what stays, and take the part out of
+     the test conditions. Never write the exclusion itself as a requirement to test.
+     In a run that validates with `--previous`, a narrowed statement is marked Changed
+     with its `previous_statement`, as any other changed statement.
+   - **It brings back behavior that was taken out** → never just clear the mark:
+     `version_change` "Restored", keep `removed_in`, and assess the row again and put it back
+     in its scenario and context (`new-version.md` step 2, Restored) - the generator brings
+     its tests back by that mark. When `removed_in` names a source version, list the row in
+     `meta.version_update.changes` too. Reopen the findings closed as "No longer applies"
+     because of the removal, and drop that line from their `recommended_action`.
+   - **It makes another open finding pointless** (the question is about behavior
+     that no longer exists; an answer to its very question is the first bullet, not this one) → `status` Closed, `ba_answer` left empty, and
+     `recommended_action` starts "No longer applies: " and names the answer. Only
+     when nothing of the question is left; otherwise reword it to what is left.
    - **It is partial or unclear, or it contradicts BRD text outside the
      question or another answer** → the finding stays Open; a contradiction
      is a new Conflict finding with the next free ID, quoting both sides.
@@ -64,7 +91,8 @@ to the test-case generator.
 4. Never renumber, delete or reorder existing rows. New rows take the next
    free IDs.
 5. Validate and render as in Step 8; the answers stay in the `BA Answer`
-   column. In chat, list in a few lines: answers applied, findings closed,
+   column. In chat, list in a few lines: answers applied or replaced, findings closed
+   (those that no longer apply apart),
    requirements whose readiness changed, new findings, answers left pending,
    and workbook edits outside the `BA Answer` column that were not applied.
    Then pass the updated workbook and package to the test-case generator.

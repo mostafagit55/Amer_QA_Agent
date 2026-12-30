@@ -221,6 +221,38 @@ class Images(Case):
         self.assertIn("- image 1: `workitem-1 rev1 - image 1.png` (in a linked item)", self.read(".md"))
 
 
+class TestCaseLinks(Case):
+    """Teams link a story's test cases as Tested By, as children or as related items: all are existing tests."""
+
+    def test_child_and_related_test_cases_are_existing_tests(self):
+        self.item(1, "User Story", "Story", links=[
+            ("System.LinkTypes.Hierarchy-Reverse", 9), ("System.LinkTypes.Hierarchy-Forward", 2),
+            ("System.LinkTypes.Hierarchy-Forward", 3), ("System.LinkTypes.Related", 4),
+            ("Microsoft.VSTS.Common.TestedBy-Reverse", 5), ("System.LinkTypes.Hierarchy-Forward", 5)])
+        for i, kind in ((2, "Test Case"), (3, "Task"), (4, "Test Case"), (5, "Test Case"), (9, "Epic")):
+            self.item(i, kind, f"Title{i}", Microsoft__VSTS__TCM__Steps="<steps>" + step(1, f"Act{i}") + "</steps>")
+        self.route("/Coll/P/_apis/wit/workItems/9/comments", {"comments": []})
+        out = self.fetch()
+        tests, context = self.read(" - tests.md"), self.read(" - context.md")
+        for i in (2, 4, 5):
+            self.assertEqual(tests.count(f"### Test Case {i}: Title{i}"), 1)
+            self.assertIn(f"1. Act{i}", tests)
+            self.assertNotIn(f"Title{i}", context)
+        for i in (3, 9):
+            self.assertIn(f"Title{i}", context)
+            self.assertNotIn(f"Title{i}", tests)
+        self.assertNotIn("## Related items", context)                  # nothing left under it
+        self.assertIn("- child: work item 2 (Test Case)", self.read(".md"))
+        self.assertIn("test cases 3;", out)
+
+    def test_only_child_test_cases(self):
+        self.item(1, "User Story", "Story", links=[("System.LinkTypes.Hierarchy-Forward", 2)])
+        self.item(2, "Test Case", "Case")
+        self.fetch()
+        self.assertIn("### Test Case 2: Case", self.read(" - tests.md"))
+        self.assertFalse((self.out / "workitem-1 rev1 - context.md").exists())
+
+
 class SecondFetch(Case):
     """A second fetch at the same revision of the story: a new set only when something differs."""
     ATT = Images.ATT
@@ -318,7 +350,7 @@ class SecondFetch(Case):
         self.item(2, "Test Case", "Case", rev=2, System__Description=(
             f'<img src="{self.origin}{self.ATT}"> https://www.figma.com/file/abc'))
         out = self.fetch()
-        self.assertIn("differs from the previous set in: tests, linked items' images or Figma links, facts, images", out)
+        self.assertIn("differs from the previous set in: tests, lines about linked items, facts, images", out)
 
     def test_a_failed_image_of_a_linked_item_is_not_called_the_work_item(self):
         self.item(1, "User Story", "Story", links=[("Microsoft.VSTS.Common.TestedBy-Reverse", 2)])

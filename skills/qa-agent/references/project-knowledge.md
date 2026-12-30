@@ -80,7 +80,8 @@ same format.
 file>` with a last line `Superseded by: KA-031 · <date> · <reason>` and add the
 new decision with the next number. When a new document version states a
 decision, move it to the archive with `Superseded by: <document vX> · <date>`.
-Nothing is deleted.
+Nothing is deleted. An RA or tests already made from the old decision still hold it: §3
+step 3 applies the new one to them.
 
 ## 3. In a run
 
@@ -99,8 +100,8 @@ Nothing is deleted.
 2. **TD on an existing RA: bring the RA up to date first.** A decision recorded
    after the RA was made (an answer given in the chat, a block added by hand) is
    not in it yet, and the generator takes answers to RA findings only from the RA.
-   Compare the open findings of the latest RA version with the decisions read, by
-   the matching rule of step 3; a Change, Addition or Out of scope decision newer than
+   Compare the open findings of the latest RA version, and those a decision closed, with
+   the decisions read, by the matching rule of step 3; a Change, Addition or Out of scope decision newer than
    the RA version belongs to the same update, as a finding of step 4. Nothing to
    apply: go on. Otherwise apply the
    decisions to a copy of the RA workbook the same way (`ra/work/`, the RA's
@@ -120,6 +121,12 @@ Nothing is deleted.
    project-wide rule the question is about). When the match is partial or not
    certain, leave the finding open and name the decision beside it in the stop
    message (`possibly answered by KA-…`) for the user to confirm.
+   **A finding already closed by a decision** (its answer starts `KA-NNN:`) is compared
+   too (look its number up in `archive/` for this): when that decision is now in `archive/`, or its text was edited since, the decision that
+   replaced it is the match, and the skill's flow corrects every row the old one shaped ("an answer
+   that replaces one applied before"). Archived because a document states it: nothing to apply,
+   the new-version flow reads the document. **A finding a decision makes pointless** (it asks
+   about behavior the decision took away) is closed as "No longer applies", as the same flow says.
    For each match, fill the `BA Answer` cell of a copy of the phase's workbook in
    `work/` (`known-decisions.xlsx`), the answer starting `KA-NNN:` and quoting
    the decision, then apply the skill's own BA-answers flow to it (RA
@@ -136,14 +143,23 @@ Nothing is deleted.
 4. **A decision that differs from the phase's documents.** A Change, Addition
    or Out of scope decision whose `Changes` names this document version (or an
    earlier one) is what the decision is for: record it as a Conflict finding
-   quoting the document text and the decision, and close it with the decision
-   (step 3). Any other difference - a BA answer that contradicts the document, or
-   a decision older than the document version that now says otherwise - is never
-   applied: record it as an open Conflict finding quoting both, so the BA sees
-   it in the workbook, and name it in the stop message.
+   quoting the document text and the decision (an Addition the document is silent
+   about: a Gap finding), and close it with the decision, written straight into the
+   finding (it has no row in the workbook yet). An Out of scope decision, or a
+   Change that says the behavior no longer exists, marks the requirement Removed or narrows it, as the RA's BA-answers flow says.
+   **A new document version that still differs from an older decision:** compare the text the
+   decision changed in the old and the new version. Not changed - the document was
+   simply not updated yet: the decision stays applied, no new finding, and the
+   stop message lists it as `not in the document yet: KA-…`. Changed, and it says
+   something other than the decision - never applied: an open Conflict finding
+   quoting both, for the BA. The old version is not available to compare: ask the user.
+   Any other difference - a BA answer that contradicts the document outside its
+   question - is never applied either: an open Conflict finding quoting both, named
+   in the stop message.
 5. **After BA answers are applied** (any phase), add each answer that settled
-   its finding as a decision - except an answer that starts with `KA-`, which is
-   a decision already: the next `KA-NNN`, `Type` BA
+   its finding as a decision - except an answer that starts with `KA-` and still says
+   what that decision says. When the BA changed its text, it is a new decision that supersedes the old
+   one (§2). The next `KA-NNN`, `Type` BA
    answer, `Source` the finding ID, story or document, date and who answered
    when known; into the module's file (`general.md` when it applies to all).
    A question the user answers in the conversation is added the same way when

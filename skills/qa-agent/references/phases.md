@@ -62,6 +62,9 @@ Open for the BA: <n> (RA findings) / <n> (new TD clarifications, TCQ-)
 Next: TD with the RA - say "continue" (here or "qa-agent: continue <this folder>")
 ```
 
+After every version, bring the `Skills:`, `Knowledge:` and `Open for the BA:` lines up to date;
+a finding closed as "No longer applies" is not counted as open.
+
 ## 4. Versions
 
 Every delivery of the RA and TD phases - the first one and every update - is a new

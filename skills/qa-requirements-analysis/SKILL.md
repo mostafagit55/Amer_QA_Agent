@@ -326,7 +326,8 @@ A new version of a source that was already analyzed is an update too: every
 ID stays, and each requirement the new version touches is marked
 `version_change` Added, Changed (with its previous statement), Removed
 (kept, Not Testable, no longer tested) or Restored (a removed behavior the
-source brings back), and listed in `meta.version_update`.
+source brings back), and listed in `meta.version_update`. (A BA answer can also
+take a requirement out: `references/ba-answers.md`.)
 Validate with `--previous` set to the previous package. Before starting, read
 `references/new-version.md` - the steps and the checks (E30, E31).
 
