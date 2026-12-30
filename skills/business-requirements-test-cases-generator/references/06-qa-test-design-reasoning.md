@@ -147,7 +147,7 @@ Before finalizing, for every applicable Main Test Scenario confirm that §32.4�
 
 ### Requirement Coverage
 
-Whether each documented requirement is fully covered by its Detailed Test Cases (owner decision, 2026-11-30, ISTQB FL v4.0.1 §4.2; Ref 05 §13): Requirement coverage % counts Covered requirements only; Partially covered % is reported separately, both over the requirements excluding `dependency only:` rows (Ref 05 §13); a requirement with some but not all of its obligations tested is Partially Covered, not covered.
+Whether each documented requirement is fully covered by its Detailed Test Cases (owner decision, 2026-11-30, ISTQB FL v4.0.1 §4.2; Ref 05 §13): Requirement coverage % counts Covered requirements only; Partially covered % is reported separately, both over the requirements excluding `dependency only:` rows and removed requirements (Ref 05 §13); a requirement with some but not all of its obligations tested is Partially Covered, not covered.
 
 ### Coverage Obligation Coverage
 

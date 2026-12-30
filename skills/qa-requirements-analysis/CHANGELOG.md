@@ -329,3 +329,8 @@ From the API (Petstore OpenAPI) and mobile (Arabic PDF user guide) trials.
 - Validator: a requirement taken out or brought back by a BA answer or a `KA-` decision
   needs no `version_update` entry, also in the same run as a new source version.
 - Found in trials of decisions and new versions on earlier runs.
+
+## v6.9.12 - scenarios left with no requirement (2026-12-30)
+- `new-version.md`, validator: a scenario whose every requirement was removed keeps its
+  row and ID with status Removed, and its description names what was removed. The
+  validator refused it as empty (E2), and the rules did not say what to do.

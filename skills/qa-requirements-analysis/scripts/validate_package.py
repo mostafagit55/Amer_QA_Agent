@@ -160,6 +160,14 @@ def main():
                            f"saying what was looked for and why nothing qualified")
     pkg.setdefault("test_design_context", [])
 
+    # A scenario whose every requirement was removed keeps its row and ID: status Removed, no covered requirement,
+    # and a description that names a requirement removed with it (references/new-version.md step 2).
+    removed_now = [str(r.get("req_id")) for r in pkg["requirements"] if r.get("version_change") == "Removed"]
+
+    def removed_scenario(s):
+        return s.get("status") == "Removed" and not as_list(s.get("covered_req_ids")) and any(
+            re.search(rf"(?<![\w-]){re.escape(x)}(?![\w-])", str(s.get("description") or "")) for x in removed_now)
+
     # E2 / E3 ---------------------------------------------------------------
     for key in TAB_KEYS + ["existing_test_cases", "test_design_context"]:
         for i, row in enumerate(pkg.get(key) or []):
@@ -167,6 +175,12 @@ def main():
             for f in REQUIRED_FIELDS.get(key, []):
                 v = row.get(f)
                 if v is None or v == "" or v == []:
+                    if key == "test_scenarios" and f == "covered_req_ids":
+                        if removed_scenario(row):
+                            continue
+                        err("E2", f"{key}[{label}].{f} is empty - if everything it covered was removed, set status "
+                                  f"Removed and name the removed requirement in its description")
+                        continue
                     err("E2", f"{key}[{label}].{f} is empty")
             for (coll, f), allowed in ENUMS.items():
                 if coll != key or f not in row or row[f] in (None, ""):
@@ -397,6 +411,14 @@ def main():
     sc_over = (pkg.get("meta") or {}).get("scenario_status_overrides") or {}
     readiness = {r.get("req_id"): r.get("readiness") for r in pkg["requirements"]}
     for s in pkg["test_scenarios"]:
+        if s.get("status") == "Removed":
+            if as_list(s.get("covered_req_ids")):
+                err("E19", f"scenario '{s.get('scenario_id')}' is Removed but still covers {as_list(s.get('covered_req_ids'))} "
+                           f"- take the mark off (status and description), or take the requirements out")
+            continue
+        if re.match(r"\s*Removed with\b", str(s.get("description") or "")):
+            err("E19", f"scenario '{s.get('scenario_id')}' is live but its description still says 'Removed with ...' - "
+                       f"take those words off")
         want = derive_scenario_status([readiness.get(x) for x in as_list(s.get("covered_req_ids"))])
         sid = s.get("scenario_id")
         if s.get("status") != want and not str(sc_over.get(sid, "")).strip():
@@ -423,6 +445,8 @@ def main():
                  and all(x in module_names_all | {"All modules"} for x in as_list(f.get("affected_items")))}
     ref_by_req = {r.get("req_id"): set(as_list(r.get("finding_refs"))) for r in pkg["requirements"]}
     for s in pkg["test_scenarios"]:
+        if s.get("status") == "Removed":
+            continue                            # its findings stay as history
         own = set().union(*[ref_by_req.get(x, set()) for x in as_list(s.get("covered_req_ids"))] or [set()])
         for fid in set(as_list(s.get("finding_refs"))) - own - scope_ids:
             warn("W10", f"scenario '{s.get('scenario_id')}' cites {fid}, which no requirement it covers "
@@ -597,6 +621,12 @@ def main():
             if used:
                 err("E30", f"{rid}: Removed but still covered by {used} - a removed requirement is not tested")
     if args.previous:
+        was = {s.get("scenario_id"): as_list(s.get("covered_req_ids")) for s in prev_pkg.get("test_scenarios") or []}
+        for s in pkg["test_scenarios"]:
+            live = [x for x in was.get(s.get("scenario_id"), []) if x not in removed_now]
+            if s.get("status") == "Removed" and live:
+                err("E31", f"scenario '{s.get('scenario_id')}' is Removed, but the previous version covered {live}, "
+                           f"which is not Removed - keep the scenario for it")
         now = {r.get("req_id"): r for r in pkg["requirements"]}
         gone = [rid for rid in old if rid not in now]
         if gone:

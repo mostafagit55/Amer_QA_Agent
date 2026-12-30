@@ -766,3 +766,9 @@ attempt-without-the-screen tests are unchanged.
 - Ref 05 §21.9: a charter whose area is only partly defined stays and is narrowed.
 - Builder: a WARN when the RTM says a requirement was removed but the RA holds it as live.
 - Found in trials on earlier runs.
+
+**Removed requirements leave the coverage percentage (2026-12-30)**
+- Builder, Ref 05 §13: an RTM row noted `N/A: removed ...` is not in the coverage counts or
+  percentages; it has its own line, `Removed requirements (count)`. Removing a requirement
+  lowered the percentage as if a test were missing.
+- `ra_digest.py`: a scenario the RA marks Removed says that no test is designed for it.
