@@ -1,0 +1,15 @@
+{
+  "description": "Tells Claude at the start of each conversation to use the QA Agent for QA work",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/session_start.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/session_start.py\""
+          }
+        ]
+      }
+    ]
+  }
+}
