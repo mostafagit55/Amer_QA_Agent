@@ -17,6 +17,17 @@ HOOKS = ROOT / "hooks" / "hooks.json"
 SCRIPT = ROOT / "hooks" / "session_start.py"
 
 
+def hook_command():
+    config = json.loads(HOOKS.read_text(encoding="utf-8"))
+    return config["hooks"]["SessionStart"][0]["hooks"][0]["command"]
+
+
+def session_context():
+    out = subprocess.run([sys.executable, str(SCRIPT)], input="{}", capture_output=True,
+                         text=True, encoding="utf-8", check=True).stdout
+    return json.loads(out)["hookSpecificOutput"]["additionalContext"]
+
+
 class SessionStartHook(unittest.TestCase):
     def test_hooks_json_runs_the_script_at_session_start(self):
         config = json.loads(HOOKS.read_text(encoding="utf-8"))
@@ -30,6 +41,32 @@ class SessionStartHook(unittest.TestCase):
         spec = json.loads(out)["hookSpecificOutput"]
         self.assertEqual(spec["hookEventName"], "SessionStart")
         self.assertIn("qa-agent:qa-agent", spec["additionalContext"])
+
+    def test_context_leaves_out_test_code_and_work_on_the_skills(self):
+        text = session_context()
+        self.assertIn("business requirements", text)
+        self.assertIn("unit tests", text)
+        self.assertIn("automation code", text)
+        self.assertIn("the QA skills themselves", text)
+
+    def run_command(self, command):
+        command = command.replace("${CLAUDE_PLUGIN_ROOT}", str(ROOT).replace("\\", "/"))
+        run = subprocess.run(command, shell=True, input="{}", capture_output=True, text=True,
+                             encoding="utf-8")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        return json.loads(run.stdout)
+
+    def test_hook_command_runs_as_written(self):
+        self.assertEqual(self.run_command(hook_command())["hookSpecificOutput"]["hookEventName"],
+                         "SessionStart")
+
+    def test_hook_command_falls_back_when_the_first_python_name_is_missing(self):
+        command = hook_command()
+        first = command.split()[0]
+        broken = command.replace(first, "no-such-python-xyz", 1)
+        self.assertIn("||", broken)
+        self.assertEqual(self.run_command(broken)["hookSpecificOutput"]["hookEventName"],
+                         "SessionStart")
 
     def test_script_ignores_bad_input(self):
         run = subprocess.run([sys.executable, str(SCRIPT)], input="not json", capture_output=True,

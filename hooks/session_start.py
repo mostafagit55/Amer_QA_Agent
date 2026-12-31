@@ -8,10 +8,11 @@ import json
 import sys
 
 CONTEXT = (
-    "The QA Agent plugin is installed. For requirement analysis (a BRD, user stories, acceptance "
-    "criteria, a work item), test design or test cases, or a bug report, use the qa-agent:qa-agent "
-    "skill and follow it, even when the user does not name it. If the user asks for another way, "
-    "do what they ask."
+    "The QA Agent plugin is installed. For QA work on business requirements - requirement "
+    "analysis (a BRD, user stories, acceptance criteria, a work item), test cases designed from "
+    "them, or a bug report - use the qa-agent:qa-agent skill and follow it, even when the user "
+    "does not name it. It is not for writing test code (unit tests, automation code) or for "
+    "changing the QA skills themselves. If the user asks for another way, do what they ask."
 )
 
 

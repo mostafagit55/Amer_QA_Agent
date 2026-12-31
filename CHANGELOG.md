@@ -8,6 +8,8 @@ in the Git history.
 - A start-up hook tells Claude to use the QA Agent for analysis, test cases and bug reports in every
   conversation where the plugin is installed; "Use the QA agent" is no longer needed. Nothing is written
   to the project.
+  It covers QA work on business requirements only, not test code (unit tests, automation) or changes
+  to the QA skills; it runs with `python`, or `python3` where only that exists.
 - README: install for every project (`--scope user`) or for one project (`--scope project` / `local`).
 
 ## 1.0.17 (2026-12-30)
