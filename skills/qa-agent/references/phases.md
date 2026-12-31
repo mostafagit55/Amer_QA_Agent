@@ -17,13 +17,13 @@
 
 | Phase | Skill (Skill tool name) | Works in | Needs | Produces |
 |---|---|---|---|---|
-| RA | `qa-agent:qa-requirements-analysis` (bundled) | `ra/` | sources, scope | Analysis Package (JSON), RA workbook |
-| TD | `qa-agent:business-requirements-test-cases-generator` (bundled) | `td/` | sources, scope; with an RA: its package **and** workbook (the latest version in `ra/`) | test-case workbook, `work/tests.json` |
+| RA | `qa-agent:qa-requirements-analysis` (bundled) | `Requirements Analysis/` | sources, scope | Analysis Package (JSON), RA workbook |
+| TD | `qa-agent:business-requirements-test-cases-generator` (bundled) | `Test Cases/` | sources, scope; with an RA: its package **and** workbook (the latest version in `Requirements Analysis/`) | test-case workbook, `work/tests.json` |
 | Bug | `qa-agent:bug-report-writer` (bundled) | `bugs/` | the user's description, screenshot or test report; the project context (§5) | one bug report file per bug |
 
-**RA to TD in one run folder.** Before TD starts, copy `ra/work/source.md`,
+**RA to TD in one run folder.** Before TD starts, copy `Requirements Analysis/work/source.md`,
 `structure.json`, `source_ids.json`, `map_report.txt`, `map_fingerprint.txt`,
-`images/` and `embedded/` (those present) to `td/work/`, when the sources are the
+`images/` and `embedded/` (those present) to `Test Cases/work/`, when the sources are the
 same files with the same fingerprints and both bundled skills' `scripts/map_source.py` are byte-identical
 (compare them). `map_source.py` then reuses the map when the generator runs it with the
 same options. The RA records the `map_source.py` options it used on the `Map options:`
@@ -31,7 +31,7 @@ line of `qa-run.md` (`--pattern "…"`, or `none`); the TD passes exactly those,
 same order, with the sources under the same file names. Without
 them the map does not match: `map_source.py` maps again, and the new map may differ from
 the RA's (other IDs). A reused map prints the report written when it was made, so its
-paths name `ra/work`; the files are in `td/work`.
+paths name `Requirements Analysis/work`; the files are in `Test Cases/work`.
 
 **Future phases (not enabled).** A new phase is one row here plus its handoff.
 Planned: Execution - `scripts/to_agentex.py` (in the generator) turns the tests
@@ -52,9 +52,9 @@ Skills: qa-requirements-analysis <fingerprint> · generator <fingerprint> · bug
 | TD | next | - | - |
 (Status: running / done <date> / done <date> for <part> / stopped <reason> / next)
 | Phase | Version | Time | Reason | Input | Files |
-| RA | v1 | 2026-12-01_14-30-12 | first analysis | BRD\<file>.docx (sha1 …) | ra/<package> v1 ….json, ra/<workbook> v1 ….xlsx |
-| RA | v2 | 2026-12-03_10-15-03 | BA answers | ra/<workbook> v1 - BA answers.xlsx | ra/… v2 … |
-| TD | v1 | 2026-12-03_11-00-40 | first design, on RA v2 | ra/… v2 … | td/<workbook> v1 ….xlsx |
+| RA | v1 | 2026-12-01_14-30-12 | first analysis | BRD\<file>.docx (sha1 …) | Requirements Analysis/<package> v1 ….json, Requirements Analysis/<workbook> v1 ….xlsx |
+| RA | v2 | 2026-12-03_10-15-03 | BA answers | Requirements Analysis/<workbook> v1 - BA answers.xlsx | Requirements Analysis/… v2 … |
+| TD | v1 | 2026-12-03_11-00-40 | first design, on RA v2 | Requirements Analysis/… v2 … | Test Cases/<workbook> v1 ….xlsx |
 Open for the BA: <n> (RA findings) / <n> (new TD clarifications, TCQ-)
 | Bug | Title | Severity | Observed | Written |
 | BUG-001 | <title> | Major | ? | 2026-12-03 |
@@ -68,7 +68,7 @@ a finding closed as "No longer applies" is not counted as open.
 ## 4. Versions
 
 Every delivery of the RA and TD phases - the first one and every update - is a new
-version in `ra/` or `td/`; nothing there is ever overwritten. Bug reports are
+version in `Requirements Analysis/` or `Test Cases/`; nothing there is ever overwritten. Bug reports are
 kept current in place instead (§5).
 
 - **Name.** `<deliverable name> v<N> <timestamp>.<ext>`, e.g.
@@ -127,14 +127,14 @@ failure, in the folder of the run it belongs to (the story or document under tes
 
 - **Context for the skill:** the project's domain, modules, roles and platforms from
   `project-knowledge/project-overview.md` when it exists; the test case IDs from the
-  run's latest `td/` workbook and the requirement IDs from its latest `ra/` package,
+  run's latest `Test Cases/` workbook and the requirement IDs from its latest `Requirements Analysis/` package,
   for the References column (only IDs that exist there; none yet: the skill's
   placeholder); the decisions read for the run -
   a decision that makes the reported behaviour intended is named in the notes
   before the bug is written. Author and role, environment and build from the user
   (asked once per conversation).
 - **Bug ID:** the next `BUG-NNN` after the highest in every run's `bugs/` in
-  `qa-runs/` (one sequence per project, so two runs never share a number); it is
+  `QA Activities/` (and `qa-runs/`, §6) (one sequence per project, so two runs never share a number); it is
   given to the skill as the Bug ID (manual mode). A tracker ID the user gives later
   is added as a first line of the file, `Tracker ID: <id>`; the `BUG-NNN` never
   changes.
@@ -149,3 +149,19 @@ failure, in the folder of the run it belongs to (the story or document under tes
   ), `written` the date the report was written.
 - After a bug: show the report and its notes, the file path, and what needs
   confirming; there is no next phase to announce.
+
+## 6. Runs made before 1.0.19
+
+Runs made before 1.0.19 sit in `qa-runs/<scope>/`, with the phase folders `ra/` and `td/`.
+They keep those names. In such a run, read every `Requirements Analysis/` and `Test Cases/` in
+these instructions as its `ra/` and `td/` (the RA-to-TD copy of `work/`, the bug context, the
+project-knowledge update of the RA):
+
+- **Finding a run:** look for existing runs in both `QA Activities/` and `qa-runs/`
+  (SKILL.md §1 step 3, the overlapping-scope and story-number checks, and a work item's
+  folder `qa-runs/<prefix>-<N>/`, `references/tracker.md` §2).
+- **Continuing one:** continue it where it is, with its old folder names - a new RA version
+  goes to its `ra/`, a TD version to its `td/`, and its `qa-run.md` keeps its paths. It is
+  never moved or renamed unless the user asks.
+- **Bug IDs:** the next `BUG-NNN` counts every run's `bugs/` in both folders.
+- **New runs** always use `QA Activities/<scope>/`, `Requirements Analysis/` and `Test Cases/`.

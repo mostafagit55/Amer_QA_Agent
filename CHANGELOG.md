@@ -3,6 +3,15 @@
 The bundled skills keep their own changelogs in their folders. Versions before 1.0.12 are
 in the Git history.
 
+## 1.0.19 (2027-01-01)
+
+- New run folders: `QA Activities\<scope>\` with `Requirements Analysis\` and `Test Cases\` (were
+  `qa-runs`, `ra`, `td`). Runs made before keep their names and are continued where they are; bug
+  numbers count both.
+- A second hook repeats the QA Agent rule on a message that looks like QA work. Both hooks now say
+  to use the QA Agent when a QA skill or command named by the user is not found, instead of doing
+  the work by hand (seen in a real run, 2026-12-31).
+
 ## 1.0.18 (2026-12-31)
 
 - A start-up hook tells Claude to use the QA Agent for analysis, test cases and bug reports in every

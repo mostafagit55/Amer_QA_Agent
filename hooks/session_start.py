@@ -12,7 +12,9 @@ CONTEXT = (
     "analysis (a BRD, user stories, acceptance criteria, a work item), test cases designed from "
     "them, or a bug report - use the qa-agent:qa-agent skill and follow it, even when the user "
     "does not name it. It is not for writing test code (unit tests, automation code) or for "
-    "changing the QA skills themselves. If the user asks for another way, do what they ask."
+    "changing the QA skills themselves. If a QA skill or slash command the user names is not "
+    "found, use qa-agent:qa-agent instead and never do it by hand. If the user asks for another "
+    "way, do what they ask."
 )
 
 

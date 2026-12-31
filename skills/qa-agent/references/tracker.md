@@ -24,7 +24,7 @@ When the request names a work item by number ("story 1535", "US 1535", "#1535") 
 
 **A document may number its own stories.** When a document is in scope too - named in the
 request or earlier in the conversation, a source of the run being continued, or a source of
-a run in `qa-runs/` that holds a story with that number - a bare "story 12" (or "US-12")
+a run in `QA Activities/` (or, before 1.0.19, `qa-runs/`) that holds a story with that number - a bare "story 12" (or "US-12")
 can mean either one. Ask one question before reading anything: work item 12 in
 Azure DevOps, or story 12 in <document>? Do not ask when the request already says which
 ("work item 12", "#12", "story 12 in Azure", "story 12 from orders.docx") or when no document
@@ -35,7 +35,7 @@ For the work item:
 
 1. `python "${CLAUDE_SKILL_DIR}/scripts/fetch_workitem.py" --url <url> --project "<project>" --id <N> --check`
    gives its type, title and revision.
-2. **Run folder:** `qa-runs/<prefix>-<N>/` - `US` for a User Story, `PBI` for a Product
+2. **Run folder:** `QA Activities/<prefix>-<N>/` - `US` for a User Story, `PBI` for a Product
    Backlog Item, `FEAT` for a Feature, `EPIC` for an Epic, otherwise the type's initials
    (SKILL.md §1 step 3: an existing folder is continued).
 3. Fetch it into the run folder:

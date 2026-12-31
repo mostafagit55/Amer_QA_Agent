@@ -49,6 +49,11 @@ class SessionStartHook(unittest.TestCase):
         self.assertIn("automation code", text)
         self.assertIn("the QA skills themselves", text)
 
+    def test_context_says_what_to_do_when_a_named_skill_is_missing(self):
+        text = session_context()
+        self.assertIn("not found", text)
+        self.assertIn("never do it by hand", text)
+
     def run_command(self, command):
         command = command.replace("${CLAUDE_PLUGIN_ROOT}", str(ROOT).replace("\\", "/"))
         run = subprocess.run(command, shell=True, input="{}", capture_output=True, text=True,
