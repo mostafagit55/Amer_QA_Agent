@@ -221,7 +221,7 @@ claude plugin install qa-agent@qa-agent-marketplace --scope project
 - To uninstall, give the same scope: `claude plugin uninstall qa-agent@qa-agent-marketplace --scope project`.
 
 ### Used without being named
-The plugin carries a small start-up hook: at the start of every conversation where it is installed, it tells Claude to use the QA Agent for requirement analysis, test cases and bug reports. You do not need to write "Use the QA agent". The hook itself writes nothing to your project (the runs it leads to write their results in `qa-runs\`, as usual). It works in the scope you installed it in, and goes away when you uninstall the plugin. It needs `python` on the PATH, like the rest of the agent.
+The plugin carries a small start-up hook: at the start of every conversation where it is installed, it tells Claude to use the QA Agent for requirement analysis, test cases and bug reports. You do not need to write "Use the QA agent". The hook itself writes nothing to your project (the runs it leads to write their results in `qa-runs\`, as usual). It works in the scope you installed it in, and goes away when you uninstall the plugin. It does not cover test code (unit tests, automation). It needs `python` (or `python3`) on the PATH, like the rest of the agent.
 
 The hook was tested with Option A's way of loading the plugin only. With Option B or C, if Claude does not pick up the QA Agent on its own, add this to the `CLAUDE.md` file in your project folder:
 ```
