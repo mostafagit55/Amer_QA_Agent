@@ -39,16 +39,18 @@ starts only when the user says so.
 2. **Pick the phases** from the request (`references/phases.md` §1). Say in one
    line which phases will run and that you stop after each.
 3. **Run folder.** If the user names a folder, use it. Otherwise the run folder is
-   `qa-runs/<scope>/` under the current folder, named after what the run is about:
+   `QA Activities/<scope>/` under the current folder, named after what the run is about:
    the story or use-case ID (`US-1535`), or the document or module
    (`orders-brd`) - letters, digits and hyphens, short on Windows. Several stories
    or modules in one request: propose one short name and let the user confirm it.
    Before creating a folder, look in the existing runs' `qa-run.md` for the same
    source or story; if one covers it, or overlaps it (a story inside a document
    already analysed, or the reverse), say which and ask whether to continue there
-   (`references/phases.md` §4, Overlapping scopes).
-   The project's own files never mix with the run's: `ra/`, `td/`, `bugs/`, and
-   `sources/` for a work item read from the tracker.
+   (`references/phases.md` §4, Overlapping scopes). Runs made before 1.0.19 keep their
+   old names, `qa-runs/`, `ra/` and `td/`, and are continued where they are (`references/phases.md` §6).
+   The project's own files never mix with the run's: `Requirements Analysis/`, `Test Cases/`, `bugs/`, and
+   `sources/` for a work item read from the tracker. These names hold spaces: quote every
+   path in a command.
    **The folder exists already** (the same story or document): continue in it - say
    so in one line ("found the run for US-1535, latest RA v2; continuing in it") and
    add a new version with its reason (`references/phases.md` §4). When nothing is
@@ -85,15 +87,15 @@ The Bug phase follows `references/phases.md` §5 instead of this section and §3
 2. Invoke the phase's bundled skill with the Skill tool (`references/phases.md` §2);
    if that name is not available in this session (the plugin loads at session
    start), Read `${CLAUDE_SKILL_DIR}/../<name>/SKILL.md` instead and treat that
-   folder as the skill's base directory. Follow that skill completely, working in the phase's folder (`ra/` or `td/`).
+   folder as the skill's base directory. Follow that skill completely, working in the phase's folder (`Requirements Analysis/` or `Test Cases/`).
    Pass the scope as the user gave it (on "continue", take it from `qa-run.md`).
    Wherever the skill writes to its outputs or working folder (`<outputs>`, `<out>`,
-   its checkpoint zip), that is the phase's `work/`, never `ra/` or `td/` themselves.
+   its checkpoint zip), that is the phase's `work/`, never the phase folder itself.
    Pasted text is passed as the source file `pasted <timestamp>.md`.
    Apply known decisions to its open findings (`references/project-knowledge.md` §3),
-   then copy the phase's deliverables up to the phase folder (`ra/`, `td/`) as a new
+   then copy the phase's deliverables up to the phase folder (`Requirements Analysis/`, `Test Cases/`) as a new
    version (`references/phases.md` §4); `qa-run.md` and the next phase use those copies.
-   A file in `ra/` or `td/` is never overwritten.
+   A file in a phase folder is never overwritten.
 3. The skill's own checks and validators are the quality gate; quote their result
    lines as printed. A failed validator or a refused permission: stop and tell the
    user; never retry a refused action another way.

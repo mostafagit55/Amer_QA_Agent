@@ -2,7 +2,7 @@
 
 A folder the project keeps across runs, so a run starts knowing the project and
 never asks the BA a question that was already answered. It sits at the project
-root, next to `qa-runs/`:
+root, next to `QA Activities/`:
 
 ```
 project-knowledge/
@@ -104,7 +104,7 @@ step 3 applies the new one to them.
    the decisions read, by the matching rule of step 3; a Change, Addition or Out of scope decision newer than
    the RA version belongs to the same update, as a finding of step 4. Nothing to
    apply: go on. Otherwise apply the
-   decisions to a copy of the RA workbook the same way (`ra/work/`, the RA's
+   decisions to a copy of the RA workbook the same way (`Requirements Analysis/work/`, the RA's
    BA-answers flow), validate, and copy the result up as a new RA version, reason
    `project decisions changed`, with `Known answers: KA-…`. Then run the TD on that
    version. This prepares the TD the user asked for, so it does not stop on its own;

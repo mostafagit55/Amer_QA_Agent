@@ -59,7 +59,7 @@ Always give the path of the source file.
 | Analysis only | `Use the QA agent: requirement analysis of BRD\file.docx` |
 | Test cases only | `Use the QA agent: test cases for UC002 from BRD\file.docx` |
 | Test cases from an existing RA | `Use the QA agent: test cases from <RA workbook>.xlsx and <Analysis Package>.json` |
-| Carry on a run | `continue` — or, in a new conversation: `qa-agent: continue qa-runs\US-1535` |
+| Carry on a run | `continue` — or, in a new conversation: `qa-agent: continue "QA Activities\US-1535"` |
 | Report a bug | `Use the QA agent: bug for US-1535 - Save twice creates two orders, staging, Chrome` (add a screenshot if you have one) |
 
 You can also type `/qa-agent:qa-agent` followed by your request.
@@ -76,7 +76,7 @@ Set it up once:
 
 If your document has a story with the same number, say which one you mean (`story 12 in Azure`, `story 12 from orders.docx`); otherwise the agent asks.
 
-Then: `Use the QA agent: Full QA for story 1535`. The run folder is `qa-runs\US-1535\`; the story is saved there per revision (`sources\workitem-1535 rev6.md`). If someone edits the story in Azure later, the agent notices on `continue` and offers to analyse the new revision.
+Then: `Use the QA agent: Full QA for story 1535`. The run folder is `QA Activities\US-1535\`; the story is saved there per revision (`sources\workitem-1535 rev6.md`). If someone edits the story in Azure later, the agent notices on `continue` and offers to analyse the new revision.
 
 > If your server uses `http` rather than `https`, the token travels unencrypted on the network — keep it read-only and short-lived.
 
@@ -91,7 +91,7 @@ Then: `Use the QA agent: Full QA for story 1535`. The run folder is `qa-runs\US-
 ```
 
 1. **Checks.** The agent checks its built-in skills are complete.
-2. **Run folder.** It works in `qa-runs\<scope>\` inside your project, named after the story or document (`US-1535`, `orders-brd`), or in the folder you name. **Asking again about the same story continues in the same folder** as a new version with its reason; if nothing changed since the last version, it tells you instead of repeating the work.
+2. **Run folder.** It works in `QA Activities\<scope>\` inside your project, named after the story or document (`US-1535`, `orders-brd`), or in the folder you name. **Asking again about the same story continues in the same folder** as a new version with its reason; if nothing changed since the last version, it tells you instead of repeating the work.
 3. **Phase.** It runs the phase and checks its own output with the skill's validator.
 4. **Stop.** It shows you the files, the validator result, the counts and the top questions for the BA.
 5. **You choose:**
@@ -107,15 +107,15 @@ Then: `Use the QA agent: Full QA for story 1535`. The run folder is `qa-runs\US-
 
 ### The run folder
 ```
-qa-runs\US-1535\
-├── ra\
+QA Activities\US-1535\
+├── Requirements Analysis\
 │   ├── <project> - Requirement Analysis v1 2026-12-07_14-30-12.xlsx
 │   ├── <project> - Analysis Package v1 2026-12-07_14-30-12.json
 │   ├── <project> - Requirement Analysis v1 - BA answers.xlsx    ← the workbook the BA answered
 │   ├── <project> - Requirement Analysis v2 2026-12-09_10-15-03.xlsx
 │   ├── <project> - Analysis Package v2 2026-12-09_10-15-03.json
 │   └── work\     working files (you don't need to open them)
-├── td\
+├── Test Cases\
 │   ├── <project> - Test Cases v1 ….xlsx
 │   └── work\
 ├── bugs\
@@ -221,7 +221,7 @@ claude plugin install qa-agent@qa-agent-marketplace --scope project
 - To uninstall, give the same scope: `claude plugin uninstall qa-agent@qa-agent-marketplace --scope project`.
 
 ### Used without being named
-The plugin carries a small start-up hook: at the start of every conversation where it is installed, it tells Claude to use the QA Agent for requirement analysis, test cases and bug reports. You do not need to write "Use the QA agent". The hook itself writes nothing to your project (the runs it leads to write their results in `qa-runs\`, as usual). It works in the scope you installed it in, and goes away when you uninstall the plugin. It does not cover test code (unit tests, automation). It needs `python` (or `python3`) on the PATH, like the rest of the agent.
+The plugin carries two small hooks. At the start of every conversation where it is installed, it tells Claude to use the QA Agent for requirement analysis, test cases and bug reports; and on every message that looks like QA work, it repeats that, also for a QA command that was not found (so Claude does not do the work by hand). You do not need to write "Use the QA agent". The hook itself writes nothing to your project (the runs it leads to write their results in `QA Activities\`, as usual). It works in the scope you installed it in, and goes away when you uninstall the plugin. It does not cover test code (unit tests, automation). It needs `python` (or `python3`) on the PATH, like the rest of the agent.
 
 The hook was tested with Option A's way of loading the plugin only. With Option B or C, if Claude does not pick up the QA Agent on its own, add this to the `CLAUDE.md` file in your project folder:
 ```
