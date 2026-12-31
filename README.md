@@ -32,11 +32,12 @@ The agent **stops after every phase** so you can review, answer the BA questions
 python -m pip install openpyxl
 ```
 
-**2. Install the QA Agent** (in Claude Code)
+**2. Install the QA Agent** (in Claude Code) — for all your projects, or for one project only: see [Option A](#option-a--from-github-recommended)
 ```
 /plugin marketplace add mostafagit55/Amer_QA_Agent
 /plugin install qa-agent@qa-agent-marketplace
 ```
+Once installed, Claude uses the QA Agent for any analysis, test-case or bug-report request, even without the words "Use the QA agent".
 
 **3. Open your project folder in Claude Code, start a new conversation, and ask:**
 ```
@@ -199,10 +200,32 @@ In Claude Code:
 /plugin marketplace add mostafagit55/Amer_QA_Agent
 /plugin install qa-agent@qa-agent-marketplace
 ```
-Or from a terminal:
+Or from a terminal, choosing where it works:
 ```
 claude plugin marketplace add mostafagit55/Amer_QA_Agent
-claude plugin install qa-agent@qa-agent-marketplace
+claude plugin install qa-agent@qa-agent-marketplace --scope user
+```
+
+| `--scope` | Works in | Who gets it |
+|---|---|---|
+| `user` (the default) | every project on this machine | you |
+| `project` | this project only (run the commands inside the project folder) | everyone who opens the project, once `.claude\settings.json` is committed to Git |
+| `local` | this project only | you |
+
+For one project, give the same scope to both commands, so teammates also get the marketplace:
+```
+claude plugin marketplace add mostafagit55/Amer_QA_Agent --scope project
+claude plugin install qa-agent@qa-agent-marketplace --scope project
+```
+- A `user` install already works in every project; to keep it to one project, uninstall the user copy first.
+- To uninstall, give the same scope: `claude plugin uninstall qa-agent@qa-agent-marketplace --scope project`.
+
+### Used without being named
+The plugin carries a small start-up hook: at the start of every conversation where it is installed, it tells Claude to use the QA Agent for requirement analysis, test cases and bug reports. You do not need to write "Use the QA agent". The hook itself writes nothing to your project (the runs it leads to write their results in `qa-runs\`, as usual). It works in the scope you installed it in, and goes away when you uninstall the plugin. It needs `python` on the PATH, like the rest of the agent.
+
+The hook was tested with Option A's way of loading the plugin only. With Option B or C, if Claude does not pick up the QA Agent on its own, add this to the `CLAUDE.md` file in your project folder:
+```
+For requirement analysis, test cases or bug reports, use the qa-agent:qa-agent skill.
 ```
 
 ### Option B — copy the folder, for every project on this machine
@@ -211,6 +234,7 @@ Copy the whole `qa-agent` folder (the one with `.claude-plugin\` and `skills\` i
 C:\Users\<user name>\.claude\skills\qa-agent\
 ```
 `.claude` is a hidden folder: type the path in the File Explorer address bar.
+If Option A is also installed, it takes precedence and this copy is not loaded (`claude plugin list` says so); keep only one.
 
 ### Option C — copy the folder, for one project only
 Copy it to:

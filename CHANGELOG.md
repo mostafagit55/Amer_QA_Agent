@@ -3,6 +3,13 @@
 The bundled skills keep their own changelogs in their folders. Versions before 1.0.12 are
 in the Git history.
 
+## 1.0.18 (2026-12-31)
+
+- A start-up hook tells Claude to use the QA Agent for analysis, test cases and bug reports in every
+  conversation where the plugin is installed; "Use the QA agent" is no longer needed. Nothing is written
+  to the project.
+- README: install for every project (`--scope user`) or for one project (`--scope project` / `local`).
+
 ## 1.0.17 (2026-12-30)
 
 - Test cases: a removed requirement no longer lowers the coverage percentage; it is counted on its
