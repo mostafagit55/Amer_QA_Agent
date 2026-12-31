@@ -153,10 +153,13 @@ failure, in the folder of the run it belongs to (the story or document under tes
 ## 6. Runs made before 1.0.19
 
 Runs made before 1.0.19 sit in `qa-runs/<scope>/`, with the phase folders `ra/` and `td/`.
-They keep those names:
+They keep those names. In such a run, read every `Requirements Analysis/` and `Test Cases/` in
+these instructions as its `ra/` and `td/` (the RA-to-TD copy of `work/`, the bug context, the
+project-knowledge update of the RA):
 
 - **Finding a run:** look for existing runs in both `QA Activities/` and `qa-runs/`
-  (SKILL.md §1 step 3, and the overlapping-scope and story-number checks).
+  (SKILL.md §1 step 3, the overlapping-scope and story-number checks, and a work item's
+  folder `qa-runs/<prefix>-<N>/`, `references/tracker.md` §2).
 - **Continuing one:** continue it where it is, with its old folder names - a new RA version
   goes to its `ra/`, a TD version to its `td/`, and its `qa-run.md` keeps its paths. It is
   never moved or renamed unless the user asks.

@@ -12,24 +12,26 @@ import sys
 QA = re.compile(
     r"analy[sz]|requirement|\bBRD\b|\bSRS\b|\bRA\b|user stor|acceptance criteria|"
     r"test ?cases?|test scenarios?|test design|full qa|bug report|bug-report|"
-    r"تحليل|حلل|ريكويرمنت|متطلب|تست|اختبار|باج",
+    r"تحليل|حلل|ريكويرمنت|متطلب|تست(?:ات|س|ة)?\b|تيست|اختبار|باج|\bبق\b",
     re.I)
 NOT_QA = re.compile(r"unit ?tests?|automation|playwright|selenium|pytest|jest|cypress", re.I)
-NAMED = re.compile(r"qa-agent:qa-agent|qa agent", re.I)
+NAMED = re.compile(r"qa-agent:|qa agent", re.I)   # the agent or one of its skills, named on purpose
 
 REMINDER = (
     "QA Agent reminder: if this message is QA work on business requirements (requirement "
     "analysis, test cases designed from requirements, or a bug report), use the qa-agent:qa-agent "
     "skill and follow it; it runs the bundled QA skills itself, with the run folder. If a QA skill "
     "or slash command named in the message is not found, use qa-agent:qa-agent instead, not a "
-    "bundled skill directly; never do this work by hand unless the user asks for another way."
+    "bundled skill directly; never do this work by hand unless the user asks for another way. "
+    "Not for writing test code or for changing the QA skills themselves."
 )
 
 
 def main():
     try:
-        prompt = json.loads(sys.stdin.read() or "{}").get("prompt") or ""
-    except (ValueError, AttributeError):
+        # bytes, not text: on Windows sys.stdin decodes as cp1252 and Arabic would never match
+        prompt = json.loads(sys.stdin.buffer.read().decode("utf-8") or "{}").get("prompt") or ""
+    except (ValueError, AttributeError, UnicodeDecodeError):
         return
     if not isinstance(prompt, str) or NAMED.search(prompt) or NOT_QA.search(prompt):
         return

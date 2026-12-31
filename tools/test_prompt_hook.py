@@ -5,6 +5,7 @@ slash command for a QA skill that was not installed, and Claude did the analysis
 rest of the session. The reminder repeats the rule on the message itself when it looks like QA work.
 """
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -16,13 +17,16 @@ SCRIPT = ROOT / "hooks" / "prompt_reminder.py"
 
 
 def remind(prompt, raw=None):
-    data = raw if raw is not None else json.dumps({"prompt": prompt})
-    run = subprocess.run([sys.executable, str(SCRIPT)], input=data, capture_output=True,
-                         text=True, encoding="utf-8")
+    # raw UTF-8 bytes, as Claude Code sends them, with no Python encoding override in force
+    data = raw if raw is not None else json.dumps({"prompt": prompt}, ensure_ascii=False)
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONUTF8", "PYTHONIOENCODING")}
+    run = subprocess.run([sys.executable, str(SCRIPT)], input=data.encode("utf-8"),
+                         capture_output=True, env=env)
     assert run.returncode == 0, run.stderr
-    if not run.stdout.strip():
+    out = run.stdout.decode("utf-8")
+    if not out.strip():
         return None
-    spec = json.loads(run.stdout)["hookSpecificOutput"]
+    spec = json.loads(out)["hookSpecificOutput"]
     assert spec["hookEventName"] == "UserPromptSubmit"
     return spec["additionalContext"]
 
@@ -41,8 +45,10 @@ class PromptReminder(unittest.TestCase):
                        "write test cases for story.md",
                        "Full QA for story 1535",
                        "اكتب bug report للمشكلة دي",
-                       "حلل الـ BRD",
-                       "اعمل تستات للـ story 1535"):
+                       "حلل المتطلبات دي",
+                       "اعمل تستات للستوري",
+                       "اعمل تيست كيسز للموديول ده",
+                       "سجل بق في الحفظ"):
             with self.subTest(prompt=prompt):
                 text = remind(prompt)
                 self.assertIsNotNone(text)
@@ -54,7 +60,10 @@ class PromptReminder(unittest.TestCase):
                        "add playwright automation for the login page",
                        "fix the typo in the README",
                        "Use the QA agent: Full QA for story 1535",
-                       "/qa-agent:qa-agent test cases for UC002"):
+                       "/qa-agent:qa-agent test cases for UC002",
+                       "/qa-agent:qa-requirements-analysis BRD.docx",
+                       "انت تستخدم ايه هنا؟",
+                       "هو ده بقى شغال؟"):
             with self.subTest(prompt=prompt):
                 self.assertIsNone(remind(prompt))
 

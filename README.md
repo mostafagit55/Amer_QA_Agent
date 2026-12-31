@@ -91,7 +91,7 @@ Then: `Use the QA agent: Full QA for story 1535`. The run folder is `QA Activiti
 ```
 
 1. **Checks.** The agent checks its built-in skills are complete.
-2. **Run folder.** It works in `QA Activities\<scope>\` inside your project, named after the story or document (`US-1535`, `orders-brd`), or in the folder you name. **Asking again about the same story continues in the same folder** as a new version with its reason; if nothing changed since the last version, it tells you instead of repeating the work.
+2. **Run folder.** It works in `QA Activities\<scope>\` inside your project (a run made before 1.0.19 stays in `qa-runs\<scope>\` with `ra\` and `td\`, and is continued there), named after the story or document (`US-1535`, `orders-brd`), or in the folder you name. **Asking again about the same story continues in the same folder** as a new version with its reason; if nothing changed since the last version, it tells you instead of repeating the work.
 3. **Phase.** It runs the phase and checks its own output with the skill's validator.
 4. **Stop.** It shows you the files, the validator result, the counts and the top questions for the BA.
 5. **You choose:**
