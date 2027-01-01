@@ -21,6 +21,9 @@ set N/A since: choose a new --suite, or clear the folder yourself).
   - `Step N:` lines (Ref 04 "Per-step expected results"): the expectation goes to step N - its "Expect:" in the
     spec, its validate step's expected on Azure - and a Backend check right after step N. Lines without one go
     to the last step, as before. A reference to a step the test does not have writes nothing.
+  - Every spec ends with the execution rules (follow the steps as written, never work around one, assert quoted
+    text exactly, log deviations); a smoke/regression candidate with Automation Candidate Yes also asks agentex
+    for a Playwright action log, the code automation is built from. --automation-only writes just those tests.
   - Azure: title "<Test Case ID> <title>"; create-cases.js sends no priority or traceability field, so the
     first step says them. Iteration, area and assignee come from the story and the agentex config.
 """
@@ -42,6 +45,27 @@ TAIL = re.compile(r"[;,]\s*([^;,]{1,40})$")       # "...; message text:" / "...;
 BACKEND = "Backend check ("
 NOT_NAMED = "storage not named in the source"
 OBSERVE = "record what you observe."
+RULES = """## Execution rules
+- Perform every step exactly as written, on the control it names: a step that says click means clicking that control - not pressing Enter, not opening a URL, not calling code.
+- Never work around a step. If it cannot be done as written, stop that scenario and mark it FAIL or BLOCKED with the reason.
+- Check every Expect word for word: each quoted text must be asserted as that exact text (toHaveText / toHaveValue / toHaveURL), not only that an element is visible.
+- If you had to do anything differently from the written step, add a line `// deviation step N: <what and why>` to the action log (when this spec asks for one) and say it in the report.
+- Your own session handling before step 1 (restoring a saved login, clearing cookies) is not a deviation, but it never replaces a written step: every step is still performed as written."""
+ACTION_LOG = """## Action log (for automation)
+Keep logs/actions-{tid}.log in this run's session folder as a replayable Playwright test body, in order:
+- First, the code that brings the page to the Preconditions (the page.goto, and a login when a precondition needs one), each line ending `// precondition`.
+- After every browser action, append the Playwright code playwright-cli printed under "Ran Playwright code", with the scenario step number as a comment (// step N).
+- For every Expect, once you have checked it, append the Playwright Test assertion that proves it, using the most stable locator you see (data-test, id, role and name), e.g. `await expect(page.locator('[data-test="x"]')).toHaveText('...'); // step N expect`.
+- Write only `await ...;` statements and comments - no import lines (`expect` comes from @playwright/test when the log is replayed). Leave out evidence code (clearing cookies, screenshots, evaluate calls)."""
+
+
+def automated(t):
+    """Owner decision 2027-01-01: only a smoke or regression candidate whose Automation Candidate is Yes - and
+    that has at least one Expect: a test whose only expectations are open questions would log no assertion and
+    always pass, so it stays manual until the BA answers (Ref 11)."""
+    pc = str(t.get("Priority Candidate") or "").strip().lower()
+    return pc.startswith(("p1 (smoke)", "p2 (regression)")) and \
+        bool(re.match(r"\s*yes\b", str(t.get("Automation Candidate") or ""), re.I)) and per_step(t)[3]
 
 
 def load(path):
@@ -212,6 +236,9 @@ def spec_md(t, target):
     if notes:
         out += ["", "## Notes"] + [f"- Open question - record what you observe; not pass/fail: {note_text(n, x, where)}"
                                    for n, x in notes]
+    out += ["", RULES]
+    if automated(t):
+        out += ["", ACTION_LOG.format(tid=tid)]
     return "\n".join(out) + "\n"
 
 
@@ -248,9 +275,13 @@ def main():
     ap.add_argument("--suite", required=True, help="the folder under test/ the specs go to")
     ap.add_argument("--target", help="the application URL (default: the agentex environment's portalUrl)")
     ap.add_argument("--azure-story", type=int, help="also write .agentex/scratch/cases.json for this story")
+    ap.add_argument("--automation-only", action="store_true",
+                    help="write only the smoke/regression candidates whose Automation Candidate is Yes and that have an Expect")
     args = ap.parse_args()
 
     tests = [t for t in load(args.tests) if str(t.get("Status") or "").strip() != "N/A"]
+    if args.automation_only and args.azure_story:
+        sys.exit("ERROR: --automation-only with --azure-story would upload only part of the cases - run them separately")
     bad = [str(t.get("Test Case ID")) for t in tests
            if not t.get("Test Steps") or not str(t.get("Expected Result") or "").strip()]
     if bad:
@@ -258,17 +289,23 @@ def main():
     bad = [f"{t.get('Test Case ID')}: " + (f"Step {n}" if isinstance(n, int) else n) for t in tests for n in bad_refs(t)]
     if bad:
         sys.exit(f"ERROR: a `Step N:` line names a step the test does not have, or is malformed - nothing written: {bad}")
+    if args.automation_only:
+        tests = [t for t in tests if automated(t)]
+        if not tests:
+            sys.exit("ERROR: no test is a smoke/regression candidate with Automation Candidate Yes and an Expect - nothing written")
     folder = Path(args.out) / "test" / args.suite
     names = {f"{t['Test Case ID']}.md" for t in tests}
     stale = sorted(p.name for p in folder.glob("*.md")                 # agentex skips README.md
                    if p.name not in names and p.name.lower() != "readme.md") if folder.is_dir() else []
     if stale:
-        sys.exit(f"ERROR: {folder} holds specs this run would not write (set N/A or renamed since) - agentex would "
+        sys.exit(f"ERROR: {folder} holds specs this run would not write (set N/A or renamed since, or an "
+                 f"--automation-only run into a suite written in full) - agentex would "
                  f"still run them; use a new --suite or clear the folder yourself: {stale}")
     folder.mkdir(parents=True, exist_ok=True)
     for t in tests:
         (folder / f"{t['Test Case ID']}.md").write_text(spec_md(t, args.target), encoding="utf-8")
-    print(f"Wrote {len(tests)} specs to {folder}")
+    print(f"Wrote {len(tests)} specs to {folder}; {sum(map(automated, tests))} ask for the action log "
+          f"(smoke/regression, Automation Candidate Yes, an Expect)")
     if args.azure_story:
         scratch = Path(args.out) / ".agentex" / "scratch"
         scratch.mkdir(parents=True, exist_ok=True)

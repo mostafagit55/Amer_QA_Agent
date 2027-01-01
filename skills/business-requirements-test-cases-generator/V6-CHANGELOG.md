@@ -772,3 +772,15 @@ attempt-without-the-screen tests are unchanged.
   percentages; it has its own line, `Removed requirements (count)`. Removing a requirement
   lowered the percentage as if a test were missing.
 - `ra_digest.py`: a scenario the RA marks Removed says that no test is designed for it.
+
+**Execution rules and the automation action log in the agentex specs (2027-01-01)**
+- `to_agentex.py`, Ref 10 §34.6: every spec ends with `## Execution rules` (steps as written, no
+  workarounds, quoted text asserted exactly, deviations logged). In a saucedemo pilot agentex pressed
+  Enter instead of clicking Login and checked only that a button was visible; with the rules it did neither.
+- A smoke/regression candidate with Automation Candidate Yes also gets `## Action log (for automation)`:
+  agentex records the Playwright actions and one `expect` per Expect, the code automation is built from.
+  The log holds only `await` statements: the Preconditions' setup first (`// precondition`), no import lines
+  (a pilot log opened with one and could not be replayed as written). agentex's own saved-login restore is
+  not a deviation. `--automation-only` writes only those tests; it is refused with `--azure-story`.
+- A test with no Expect (only open questions or backend checks) gets no action log: replayed, it would assert nothing
+  and always pass.
