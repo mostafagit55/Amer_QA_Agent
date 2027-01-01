@@ -3,6 +3,13 @@
 The bundled skills keep their own changelogs in their folders. Versions before 1.0.12 are
 in the Git history.
 
+## 1.0.20 (2027-01-01)
+
+- Test case generator: every agentex spec written by `to_agentex.py` ends with execution rules
+  (steps exactly as written, no workarounds, quoted text asserted exactly, deviations logged).
+  Smoke/regression candidates with Automation Candidate Yes also ask agentex for a Playwright
+  action log, the code automation is built from; `--automation-only` writes just those tests.
+
 ## 1.0.19 (2027-01-01)
 
 - New run folders: `QA Activities\<scope>\` with `Requirements Analysis\` and `Test Cases\` (were

@@ -84,7 +84,7 @@ run the converter on request after a passing build - and again after BA answers 
 version (Ref 12), so the specs follow the workbook:
 
 ```
-python scripts/to_agentex.py "<workbook>.xlsx" --out <agentex project> --suite <name> [--target URL] [--azure-story <ID>]
+python scripts/to_agentex.py "<workbook>.xlsx" --out <agentex project> --suite <name> [--target URL] [--azure-story <ID>] [--automation-only]
 ```
 
 It reads the workbook or `work/tests.json` and writes, into the agentex project:
@@ -95,6 +95,16 @@ It reads the workbook or `work/tests.json` and writes, into the agentex project:
   that step's "Expect:", a `Step N:` Backend check comes right after step N, and lines without a step reference
   are the last step's "Expect:", as before. `Target:` is written only with `--target`; otherwise agentex takes
   the environment's `portalUrl`.
+  Every spec ends with `## Execution rules` (owner decision 2027-01-01): perform each step as written on the
+  control it names, never work around a step (FAIL or BLOCKED with the reason), assert quoted text word for word,
+  and log any deviation as `// deviation step N: ...`; agentex's own session handling before step 1 (a saved
+  login restored) is not a deviation, and never replaces a written step. A test that is a smoke or regression candidate
+  (`Priority Candidate` `P1 (smoke)` / `P2 (regression)`) **and** has `Automation Candidate` Yes also gets
+  `## Action log (for automation)`: agentex keeps `logs/actions-<Test Case ID>.log` - only `await` statements and
+  comments, no import lines: the code that sets up the Preconditions (`// precondition`), the Playwright actions it
+  ran and one `expect` per Expect (`// step N`) - the code its automation is built from. Other tests stay
+  manual and get no log. `--automation-only` writes only those tests (for a run that is just for the code); it is
+  refused with `--azure-story`, which would upload only part of the cases.
 - with `--azure-story`, `.agentex/scratch/cases.json` for agentex's `create-cases.js` (dry run, then one
   approval). The title is our own `<Test Case ID> Verify that ...`; create-cases.js sends no priority or
   traceability field, so the first step reads `Priority: P1 | Traces: <IDs>`, then Preconditions and Test Data.
