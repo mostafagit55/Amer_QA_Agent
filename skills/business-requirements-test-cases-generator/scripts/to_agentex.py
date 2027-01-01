@@ -60,10 +60,12 @@ Keep logs/actions-{tid}.log in this run's session folder as a replayable Playwri
 
 
 def automated(t):
-    """Owner decision 2027-01-01: only a smoke or regression candidate whose Automation Candidate is Yes."""
+    """Owner decision 2027-01-01: only a smoke or regression candidate whose Automation Candidate is Yes - and
+    that has at least one Expect: a test whose only expectations are open questions would log no assertion and
+    always pass, so it stays manual until the BA answers (Ref 11)."""
     pc = str(t.get("Priority Candidate") or "").strip().lower()
     return pc.startswith(("p1 (smoke)", "p2 (regression)")) and \
-        bool(re.match(r"\s*yes\b", str(t.get("Automation Candidate") or ""), re.I))
+        bool(re.match(r"\s*yes\b", str(t.get("Automation Candidate") or ""), re.I)) and per_step(t)[3]
 
 
 def load(path):
@@ -274,16 +276,12 @@ def main():
     ap.add_argument("--target", help="the application URL (default: the agentex environment's portalUrl)")
     ap.add_argument("--azure-story", type=int, help="also write .agentex/scratch/cases.json for this story")
     ap.add_argument("--automation-only", action="store_true",
-                    help="write only the smoke/regression candidates whose Automation Candidate is Yes")
+                    help="write only the smoke/regression candidates whose Automation Candidate is Yes and that have an Expect")
     args = ap.parse_args()
 
     tests = [t for t in load(args.tests) if str(t.get("Status") or "").strip() != "N/A"]
     if args.automation_only and args.azure_story:
         sys.exit("ERROR: --automation-only with --azure-story would upload only part of the cases - run them separately")
-    if args.automation_only:
-        tests = [t for t in tests if automated(t)]
-        if not tests:
-            sys.exit("ERROR: no test is a smoke/regression candidate with Automation Candidate Yes - nothing written")
     bad = [str(t.get("Test Case ID")) for t in tests
            if not t.get("Test Steps") or not str(t.get("Expected Result") or "").strip()]
     if bad:
@@ -291,6 +289,10 @@ def main():
     bad = [f"{t.get('Test Case ID')}: " + (f"Step {n}" if isinstance(n, int) else n) for t in tests for n in bad_refs(t)]
     if bad:
         sys.exit(f"ERROR: a `Step N:` line names a step the test does not have, or is malformed - nothing written: {bad}")
+    if args.automation_only:
+        tests = [t for t in tests if automated(t)]
+        if not tests:
+            sys.exit("ERROR: no test is a smoke/regression candidate with Automation Candidate Yes and an Expect - nothing written")
     folder = Path(args.out) / "test" / args.suite
     names = {f"{t['Test Case ID']}.md" for t in tests}
     stale = sorted(p.name for p in folder.glob("*.md")                 # agentex skips README.md
@@ -303,7 +305,7 @@ def main():
     for t in tests:
         (folder / f"{t['Test Case ID']}.md").write_text(spec_md(t, args.target), encoding="utf-8")
     print(f"Wrote {len(tests)} specs to {folder}; {sum(map(automated, tests))} ask for the action log "
-          f"(smoke/regression, Automation Candidate Yes)")
+          f"(smoke/regression, Automation Candidate Yes, an Expect)")
     if args.azure_story:
         scratch = Path(args.out) / ".agentex" / "scratch"
         scratch.mkdir(parents=True, exist_ok=True)

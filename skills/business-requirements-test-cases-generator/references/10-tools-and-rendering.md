@@ -103,7 +103,8 @@ It reads the workbook or `work/tests.json` and writes, into the agentex project:
   `## Action log (for automation)`: agentex keeps `logs/actions-<Test Case ID>.log` - only `await` statements and
   comments, no import lines: the code that sets up the Preconditions (`// precondition`), the Playwright actions it
   ran and one `expect` per Expect (`// step N`) - the code its automation is built from. Other tests stay
-  manual and get no log. `--automation-only` writes only those tests (for a run that is just for the code); it is
+  manual and get no log, and so does a test with no Expect at all (only open questions or
+  backend checks): its log would hold no assertion and always pass, so it waits for the BA's answer (Ref 11). `--automation-only` writes only those tests (for a run that is just for the code); it is
   refused with `--azure-story`, which would upload only part of the cases.
 - with `--azure-story`, `.agentex/scratch/cases.json` for agentex's `create-cases.js` (dry run, then one
   approval). The title is our own `<Test Case ID> Verify that ...`; create-cases.js sends no priority or

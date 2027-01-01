@@ -782,3 +782,5 @@ attempt-without-the-screen tests are unchanged.
   The log holds only `await` statements: the Preconditions' setup first (`// precondition`), no import lines
   (a pilot log opened with one and could not be replayed as written). agentex's own saved-login restore is
   not a deviation. `--automation-only` writes only those tests; it is refused with `--azure-story`.
+- A test with no Expect (only open questions or backend checks) gets no action log: replayed, it would assert nothing
+  and always pass.
