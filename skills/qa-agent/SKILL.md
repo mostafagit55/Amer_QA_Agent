@@ -1,6 +1,6 @@
 ---
 name: qa-agent
-description: QA Agent that runs the QA process phase by phase with the existing skills - requirement analysis (qa-requirements-analysis), then test design (business-requirements-test-cases-generator) - stopping after every phase for the user's go-ahead, and writes bug reports (bug-report-writer) for failures found while testing. Use when the user asks for the QA agent ("استخدم الـ QA agent", "qa-agent"), a full QA pass ("Full QA", "analyze the BRD and write the test cases", "حلل واعمل تستات"), to continue a QA run to its next phase, or for a bug report within a QA run.
+description: QA Agent that runs the QA process phase by phase with the existing skills - requirement analysis (qa-requirements-analysis), then test design (business-requirements-test-cases-generator), then - when the user asks - execution of the test cases with AgenTeX or by hand - stopping after every phase for the user's go-ahead, and writes bug reports (bug-report-writer) for failures found while testing. Use when the user asks for the QA agent ("استخدم الـ QA agent", "qa-agent"), a full QA pass ("Full QA", "analyze the BRD and write the test cases", "حلل واعمل تستات"), to continue a QA run to its next phase, to execute a run's test cases ("نفّذ التستات", "execute with AgenTeX", "هنفذ manual"), or for a bug report within a QA run.
 ---
 
 # QA Agent
@@ -76,7 +76,9 @@ starts only when the user says so.
 
 ## 2. Running a phase
 
-The Bug phase follows `references/phases.md` §5 instead of this section and §3.
+The Bug phase (`references/phases.md` §5) and the Execution phase (`references/execution.md`)
+follow their own reference instead of this section and §3. Execution runs only at the user's
+request, with AgenTeX or by hand, and stops for the user's review before any bug is written.
 
 
 1. **On "continue", check the sources first.** Recompute each source's fingerprint
@@ -112,7 +114,9 @@ Update `qa-run.md` - the phase status, its version row, and the `Knowledge:` lin
 - the next phase and how to start it: "continue" here, or in a new conversation
   "qa-agent: continue <run folder>" (a new conversation starts with a clean
   context - suggested for a large source); after the last enabled phase, say the
-  run is complete and that BA answers can still be applied the same way;
+  run is complete and that BA answers can still be applied the same way; after TD,
+  say that the tests can be executed (AgenTeX or manual) when the user asks - never
+  started by "continue";
 - the user may first answer the BA questions; the skills' BA-answer flows then
   update the phase before going on;
 - project knowledge: decisions used, added and archived, and overview lines proposed.

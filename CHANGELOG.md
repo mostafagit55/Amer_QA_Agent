@@ -3,6 +3,17 @@
 The bundled skills keep their own changelogs in their folders. Versions before 1.0.12 are
 in the Git history.
 
+## 1.0.21 (2027-01-02)
+
+- New phase: **Execution**, only when the user asks. With AgenTeX, the agent converts the latest
+  test-case workbook into the suite the user names (it asks when none is given), runs AgenTeX, and
+  stops with a review table (`scripts/agentex_results.py`) - no bug is written before the user says
+  which failures are real. By hand, the user tells each failure in the chat; the agent writes the bug
+  from the test case and the results into `manual-execution-result.md`. One `bugs/` folder for both,
+  without duplicates (`Seen again`, `Retest passed`); one `qa-run.md` line per run; the test-case
+  workbook is not changed. Details: `skills/qa-agent/references/execution.md`.
+- The hooks name execution as QA work.
+
 ## 1.0.20 (2027-01-01)
 
 - Test case generator: every agentex spec written by `to_agentex.py` ends with execution rules

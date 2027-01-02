@@ -10,7 +10,7 @@ import sys
 CONTEXT = (
     "The QA Agent plugin is installed. For QA work on business requirements - requirement "
     "analysis (a BRD, user stories, acceptance criteria, a work item), test cases designed from "
-    "them, or a bug report - use the qa-agent:qa-agent skill and follow it, even when the user "
+    "them, executing those test cases (AgenTeX or manual), or a bug report - use the qa-agent:qa-agent skill and follow it, even when the user "
     "does not name it. It is not for writing test code (unit tests, automation code) or for "
     "changing the QA skills themselves. If a QA skill or slash command the user names is not "
     "found, use qa-agent:qa-agent instead and never do it by hand. If the user asks for another "
