@@ -11,10 +11,13 @@ failures the user confirms into bug reports. Owner decisions 2027-01-01/02.
   starts it - after TD the run is complete until the user asks to execute.
 - It needs a TD version in the run: the latest `Test Cases/` workbook (`qa-run.md`; `td/` in an old run,
   `references/phases.md` §6). None yet: say so and offer TD first.
-- The user says how: **AgenTeX** (§2) or **manual** (§3). Not said: ask.
 - **Unfinished work first.** A run line in `qa-run.md` that reads `awaiting review` (AgenTeX) or
-  `in progress` (manual) is work left open in an earlier conversation: say so and continue it -
-  show that run's review table again, or go on with the manual run - before starting another.
+  `in progress` (manual) is work left open in an earlier conversation - found also on a bare
+  "continue". Resuming it is not starting Execution: say so and continue it - show that run's
+  review table again, or go on with the manual run - before starting another. The user may close
+  it instead: its Bugs cell becomes `closed by the user <yyyy-mm-dd>`, and the bugs already written
+  stay. A flaky rerun offered at the review stop belongs to the same run line.
+- The user says how: **AgenTeX** (§2) or **manual** (§3). Not said: ask.
 - The test-case workbook is **not updated** by execution: its `Status` column stays as the
   generator wrote it. The results live in AgenTeX's run folder or in
   `manual-execution-result.md`, and in `qa-run.md` (§5).
@@ -78,8 +81,9 @@ failures the user confirms into bug reports. Owner decisions 2027-01-01/02.
    gives - a pass, a failure, a blocked test - so a run spread over days or conversations keeps
    what was done.
 2. **A failure.** The user tells it briefly in chat ("TC-002 failed, the message did not show"),
-   with a screenshot if there is one. The user writes nothing else. Find the test in the latest
-   TD workbook: its steps, test data and Expected Result are the bug's steps and expected
+   with a screenshot if there is one. The user writes nothing else. Find the test in the run's TD
+   workbook - a continued run keeps the workbook it started on, named in
+   `manual-execution-result.md` (a newer TD version since then: say so and ask): its steps, test data and Expected Result are the bug's steps and expected
    result; the user's words are the actual result. The user's report is the review: write the
    bug (§4) at once - except a question for the BA or an already-reported bug (§2 step 6):
    say which and ask first. Ask only for what the test case cannot give.
@@ -112,7 +116,7 @@ failures the user confirms into bug reports. Owner decisions 2027-01-01/02.
 - **AgenTeX:** the details stay in the AgenTeX run folder (`run-summary.json`, `report.md`,
   screenshots); nothing is copied.
 - **Manual:** `manual-execution-result.md` in the run folder, written by the agent, started afresh
-  at each new manual run (the earlier run stays in its `qa-run.md` line and in the bugs):
+  at each new manual run (none `in progress`) (the earlier run stays in its `qa-run.md` line and in the bugs):
 
   ```
   # Manual execution - <scope>

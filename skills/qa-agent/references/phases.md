@@ -8,7 +8,7 @@
 | Test cases, no RA given | TD (standalone - never require an RA first) |
 | Test cases with an RA package or workbook given | TD with that RA |
 | Full QA, "analyze and write the tests" | RA, stop, then TD on that RA |
-| "continue <run folder>" | the next phase listed in its `qa-run.md` (never Execution, which runs only when asked) |
+| "continue <run folder>" | the next phase listed in its `qa-run.md` (never Execution, which runs only when asked; but an open Execution line (`awaiting review`, `in progress`): resume it, `references/execution.md` §1) |
 | BA answers returned | the answered phase's BA-answer flow (RA first if both exist), stopping after each |
 | A new version of a source | RA new-version flow if an RA exists, stop, then TD new-version flow if tests exist |
 | A failure to report (any time, in a run's folder) | Bug, for that failure only (§5) |
@@ -59,6 +59,7 @@ Open for the BA: <n> (RA findings) / <n> (new TD clarifications, TCQ-)
 | Run | Date | Mode | Suite | Passed | Failed | Blocked | Other | Bugs | Report |
 | 1 | 2026-12-05 | AgenTeX | us77 | 8 | 2 | 0 | 0 | BUG-002 new, BUG-001 seen again | executions/execu_2026-12-05_10-00-00/ |
 | 2 | 2026-12-08 | manual | - | 10 | 0 | 0 | 0 | BUG-001 retest passed | manual-execution-result.md |
+| 3 | 2026-12-09 | AgenTeX | us77 | 9 | 1 | 0 | 0 | awaiting review | executions/execu_2026-12-09_09-30-00/ |
 | Bug | Title | Severity | Observed | Written | Status |
 | BUG-001 | <title> | Major | ? | 2026-12-03 | Open / Retest passed <date> |
 (after TD - Next: "run complete; BA answers: return the workbook and say continue; execute the tests when you ask")

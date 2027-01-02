@@ -159,10 +159,16 @@ class Instructions(unittest.TestCase):
     def test_work_survives_a_closed_conversation(self):
         """Owner 2027-01-02: a review left open, and a manual run spread over days, are not lost."""
         ex = " ".join(text(AGENT / "references" / "execution.md").split())
-        self.assertIn("`awaiting review`", ex)                     # AgenTeX: the line is written at the stop
-        self.assertIn("`in progress`", ex)                         # manual: the line is written at the start
-        self.assertIn("updated at every result the user gives", ex)
-        self.assertIn("continue it", ex)                           # a new conversation picks it up
+        for rule in ("At this stop add the run's line to `qa-run.md` (§5) with `awaiting review` in its Bugs cell",
+                     "and the run's line in `qa-run.md` with `in progress` in its Bugs cell",
+                     "The file is updated at every result the user gives",
+                     "Resuming it is not starting Execution",
+                     "closed by the user <yyyy-mm-dd>",
+                     "a continued run keeps the workbook it started on"):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, ex)
+        phases = text(AGENT / "references" / "phases.md")
+        self.assertIn("an open Execution line (`awaiting review`, `in progress`): resume it", phases)
         for status in ("warning", "viewMismatch", "flaky", "not run", "N/A"):
             self.assertIn(status, ex.split("## 5.")[1])            # Other covers every AgenTeX status
 
