@@ -12,6 +12,9 @@ failures the user confirms into bug reports. Owner decisions 2027-01-01/02.
 - It needs a TD version in the run: the latest `Test Cases/` workbook (`qa-run.md`; `td/` in an old run,
   `references/phases.md` §6). None yet: say so and offer TD first.
 - The user says how: **AgenTeX** (§2) or **manual** (§3). Not said: ask.
+- **Unfinished work first.** A run line in `qa-run.md` that reads `awaiting review` (AgenTeX) or
+  `in progress` (manual) is work left open in an earlier conversation: say so and continue it -
+  show that run's review table again, or go on with the manual run - before starting another.
 - The test-case workbook is **not updated** by execution: its `Status` column stays as the
   generator wrote it. The results live in AgenTeX's run folder or in
   `manual-execution-result.md`, and in `qa-run.md` (§5).
@@ -54,10 +57,11 @@ failures the user confirms into bug reports. Owner decisions 2027-01-01/02.
    - **outside the test cases** - a defect AgenTeX noticed that no test's Expected Result covers (console
      errors, a scenario AgenTeX added on its own): a bug only if the user says so; its References name
      the tests where it was seen.
-   Then ask which failures are real bugs. **Nothing is written to `bugs/` and nothing is
-   recorded before the user's answer.**
-7. **After the answer:** write the bugs the user confirmed (§4), add the run's line to
-   `qa-run.md` (§5), and reply: counts, bugs written and updated, questions for the BA, the
+   Then ask which failures are real bugs. Nothing is written to `bugs/` before the user's answer.
+   At this stop add the run's line to `qa-run.md` (§5) with `awaiting review` in its Bugs cell,
+   so that a conversation closed before the answer leaves the run findable.
+7. **After the answer:** write the bugs the user confirmed (§4), complete the run's line in
+   `qa-run.md` (§5) in place of `awaiting review`, and reply: counts, bugs written and updated, questions for the BA, the
    report path. A test the user calls an AgenTeX mistake is noted in the line, not counted as a
    failure of the system; the user may run it by hand (§3).
 
@@ -69,15 +73,19 @@ failures the user confirms into bug reports. Owner decisions 2027-01-01/02.
    codegen open (`npx playwright codegen <url>`) and keep the file under the test's ID - it is the
    code automation is built from later. Only tests with at least one Expect: one whose expected
    results are all open questions stays manual.
+   Write `manual-execution-result.md` (§5) now with every test `Not Executed`, and the run's line in
+   `qa-run.md` with `in progress` in its Bugs cell. The file is updated at every result the user
+   gives - a pass, a failure, a blocked test - so a run spread over days or conversations keeps
+   what was done.
 2. **A failure.** The user tells it briefly in chat ("TC-002 failed, the message did not show"),
    with a screenshot if there is one. The user writes nothing else. Find the test in the latest
    TD workbook: its steps, test data and Expected Result are the bug's steps and expected
    result; the user's words are the actual result. The user's report is the review: write the
    bug (§4) at once - except a question for the BA or an already-reported bug (§2 step 6):
    say which and ask first. Ask only for what the test case cannot give.
-3. **The end.** The user says they finished ("the rest passed"). Write
-   `manual-execution-result.md` (§5) and the run's line in `qa-run.md`, then reply as in §2
-   step 7. A test the user did not mention is Pass only when the user said the rest passed;
+3. **The end.** The user says they finished ("the rest passed"). Complete
+   `manual-execution-result.md` (§5) and the run's line in `qa-run.md` in place of `in progress`,
+   then reply as in §2 step 7. A test the user did not mention is Pass only when the user said the rest passed;
    otherwise ask.
 
 ## 4. Bugs from execution
@@ -103,8 +111,8 @@ failures the user confirms into bug reports. Owner decisions 2027-01-01/02.
 
 - **AgenTeX:** the details stay in the AgenTeX run folder (`run-summary.json`, `report.md`,
   screenshots); nothing is copied.
-- **Manual:** `manual-execution-result.md` in the run folder, written by the agent, rewritten at
-  each manual run (the earlier run stays in its `qa-run.md` line and in the bugs):
+- **Manual:** `manual-execution-result.md` in the run folder, written by the agent, started afresh
+  at each new manual run (the earlier run stays in its `qa-run.md` line and in the bugs):
 
   ```
   # Manual execution - <scope>
@@ -118,6 +126,7 @@ failures the user confirms into bug reports. Owner decisions 2027-01-01/02.
   ```
 
 - **`qa-run.md`:** one line per run in its Execution table (`references/phases.md` §3) - date,
-  mode, suite (AgenTeX), counts (passed, failed, blocked; flaky, not run and N/A under Other), bugs
-  written or updated, and the report (`executions/execu_<date>/` of the AgenTeX project, with the
+  mode, suite (AgenTeX), counts (passed, failed, blocked; every other status - flaky, warning,
+  viewMismatch, not run, N/A - under Other), bugs written or updated (or `awaiting review` /
+  `in progress` while the run is open), and the report (`executions/execu_<date>/` of the AgenTeX project, with the
   project's path when it is not the folder of `QA Activities/`, or `manual-execution-result.md`).

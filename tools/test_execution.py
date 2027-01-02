@@ -142,6 +142,30 @@ class Instructions(unittest.TestCase):
             with self.subTest(words=words):
                 self.assertIn(words, ex)
 
+    def test_owner_rules_as_sentences(self):
+        """Review of 1.0.21: whole rules, not single words that a contradiction would still contain."""
+        ex = " ".join(text(AGENT / "references" / "execution.md").split())
+        for rule in ("never starts an AgenTeX run by itself",
+                     "A bare \"continue\" never starts it",
+                     "**The suite name comes from the user.** Not given: ask for it and wait - never invent one.",
+                     "Nothing is written to `bugs/` before the user's answer.",
+                     "The test-case workbook is **not updated** by execution",
+                     "The user writes nothing else.",
+                     "no new number"):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, ex)
+        self.assertNotIn("nothing is recorded before the user's answer", ex)
+
+    def test_work_survives_a_closed_conversation(self):
+        """Owner 2027-01-02: a review left open, and a manual run spread over days, are not lost."""
+        ex = " ".join(text(AGENT / "references" / "execution.md").split())
+        self.assertIn("`awaiting review`", ex)                     # AgenTeX: the line is written at the stop
+        self.assertIn("`in progress`", ex)                         # manual: the line is written at the start
+        self.assertIn("updated at every result the user gives", ex)
+        self.assertIn("continue it", ex)                           # a new conversation picks it up
+        for status in ("warning", "viewMismatch", "flaky", "not run", "N/A"):
+            self.assertIn(status, ex.split("## 5.")[1])            # Other covers every AgenTeX status
+
     def test_phases_and_run_file(self):
         phases = text(AGENT / "references" / "phases.md")
         self.assertRegex(phases, r"\| Execution \|")
