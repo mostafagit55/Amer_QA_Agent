@@ -12,6 +12,8 @@ import sys
 QA = re.compile(
     r"analy[sz]|requirement|\bBRD\b|\bSRS\b|\bRA\b|user stor|acceptance criteria|"
     r"test ?cases?|test scenarios?|test design|full qa|bug report|bug-report|"
+    r"(?:with|بـ|ب) ?agentex|manual execution|تنفيذ يدوي|"
+    r"(?:هنفذ|نفذ|نفّذ|هشغلهم) (?:manual|مانيوال|يدوي)|"
     r"تحليل|حلل|ريكويرمنت|متطلب|تست(?:ات|س|ة)?\b|تيست|اختبار|باج|\bبق\b",
     re.I)
 NOT_QA = re.compile(r"unit ?tests?|automation|playwright|selenium|pytest|jest|cypress", re.I)
@@ -19,7 +21,7 @@ NAMED = re.compile(r"qa-agent:|qa agent", re.I)   # the agent or one of its skil
 
 REMINDER = (
     "QA Agent reminder: if this message is QA work on business requirements (requirement "
-    "analysis, test cases designed from requirements, or a bug report), use the qa-agent:qa-agent "
+    "analysis, test cases designed from requirements, executing them, or a bug report), use the qa-agent:qa-agent "
     "skill and follow it; it runs the bundled QA skills itself, with the run folder. If a QA skill "
     "or slash command named in the message is not found, use qa-agent:qa-agent instead, not a "
     "bundled skill directly; never do this work by hand unless the user asks for another way. "

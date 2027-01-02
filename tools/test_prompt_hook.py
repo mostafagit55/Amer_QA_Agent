@@ -48,12 +48,17 @@ class PromptReminder(unittest.TestCase):
                        "حلل المتطلبات دي",
                        "اعمل تستات للستوري",
                        "اعمل تيست كيسز للموديول ده",
-                       "سجل بق في الحفظ"):
+                       "سجل بق في الحفظ",
+                       "execute the tests with AgenTeX, suite us77",
+                       "نفذ التست كيسز بتاعة SD-PILOT بـ AgenTeX",
+                       "هنفذ manual النهارده",
+                       "هنفذ مانيوال النهارده"):
             with self.subTest(prompt=prompt):
                 text = remind(prompt)
                 self.assertIsNotNone(text)
                 self.assertIn("qa-agent:qa-agent", text)
                 self.assertIn("not found", text)
+                self.assertIn("executing", text)
 
     def test_other_requests_get_nothing(self):
         for prompt in ("write unit tests for calc.py",
@@ -63,7 +68,11 @@ class PromptReminder(unittest.TestCase):
                        "/qa-agent:qa-agent test cases for UC002",
                        "/qa-agent:qa-requirements-analysis BRD.docx",
                        "انت تستخدم ايه هنا؟",
-                       "هو ده بقى شغال؟"):
+                       "هو ده بقى شغال؟",
+                       "run the tests",
+                       "please run the tests and fix failures",
+                       "agentex plugin install error",
+                       "مانيوال الجهاز فين"):
             with self.subTest(prompt=prompt):
                 self.assertIsNone(remind(prompt))
 

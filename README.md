@@ -6,6 +6,7 @@
 |---|---|---|
 | **1. Requirement Analysis (RA)** | a BRD, user stories, an SRS, wireframes | an Excel analysis workbook, a JSON Analysis Package, and the questions for your BA |
 | **2. Test Design (TD)** | the same source, or the RA from phase 1 | an Excel test-case workbook with traceability (RTM) |
+| **3. Execution** (only when you ask) | the test cases from phase 2; run with [AgenTeX](#execution), or by hand | AgenTeX runs them and the agent stops for your review; by hand, you tell it what failed in the chat. Bug reports only for the failures you confirm |
 | **Bug reports** (any time) | a short description, a screenshot or a test report | one bug report per failure, linked to its test case and requirement |
 
 The agent **stops after every phase** so you can review, answer the BA questions, or carry on. Everything it needs is inside this plugin: no uploads, no claude.ai skills.
@@ -60,11 +61,16 @@ Always give the path of the source file.
 | Test cases only | `Use the QA agent: test cases for UC002 from BRD\file.docx` |
 | Test cases from an existing RA | `Use the QA agent: test cases from <RA workbook>.xlsx and <Analysis Package>.json` |
 | Carry on a run | `continue` — or, in a new conversation: `qa-agent: continue "QA Activities\US-1535"` |
+| Execute the test cases with AgenTeX | `Use the QA agent: execute US-1535 with AgenTeX, suite us1535` (in the AgenTeX project folder) |
+| Execute by hand | `Use the QA agent: I'll execute US-1535 manually` — then tell it each failure (`TC-002 failed, the message did not show`) and `done, the rest passed` |
 | Report a bug | `Use the QA agent: bug for US-1535 - Save twice creates two orders, staging, Chrome` (add a screenshot if you have one) |
 
 You can also type `/qa-agent:qa-agent` followed by your request.
 
 **Sources it reads:** Word, PDF (including Arabic), Markdown, text pasted in the chat, OpenAPI / Swagger files, and Azure DevOps work items.
+
+### Execution
+Run the test cases only when you ask. **With AgenTeX** (the AgenTeX plugin, in a project set up with `/agentex:init-test`, the conversation opened in that folder): give the suite name — the agent asks if you don't — and it turns the latest test-case workbook into AgenTeX specs, runs them, and **stops with a review table**; it writes bugs only for the failures you confirm. **By hand**: tell the agent each failure in a line; it writes the bug from the test case and, when you say you're done, the results into `manual-execution-result.md`. All bugs go to the run's `bugs\` folder without duplicates; each run adds a line to `qa-run.md`. The test-case workbook is not changed.
 
 ### Azure DevOps
 The agent can read a work item straight from Azure DevOps (cloud or an on-premises server) — **read only, it never changes anything there**. It takes the story's description, acceptance criteria, other text fields and **comments**, plus its parent, related items, child items, linked test cases with their steps (shared steps included), the images inside the texts, Figma links and attachment names.
@@ -86,6 +92,8 @@ Then: `Use the QA agent: Full QA for story 1535`. The run folder is `QA Activiti
 
 ```
  You ask ──► RA phase ──► STOP ──► "continue" ──► TD phase ──► STOP ──► done
+                                                                        │
+                              (when you ask) Execution ──► STOP for your review ──► bugs
                            │                                   │
                            └── answer the BA questions ────────┘   (optional, any time)
 ```

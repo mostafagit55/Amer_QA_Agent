@@ -8,10 +8,11 @@
 | Test cases, no RA given | TD (standalone - never require an RA first) |
 | Test cases with an RA package or workbook given | TD with that RA |
 | Full QA, "analyze and write the tests" | RA, stop, then TD on that RA |
-| "continue <run folder>" | the next phase listed in its `qa-run.md` |
+| "continue <run folder>" | the next phase listed in its `qa-run.md` (never Execution, which runs only when asked) |
 | BA answers returned | the answered phase's BA-answer flow (RA first if both exist), stopping after each |
 | A new version of a source | RA new-version flow if an RA exists, stop, then TD new-version flow if tests exist |
 | A failure to report (any time, in a run's folder) | Bug, for that failure only (§5) |
+| Execute the tests, with AgenTeX or by hand (only when asked) | Execution, on the latest TD version (`references/execution.md`) |
 
 ## 2. Phase table
 
@@ -20,6 +21,7 @@
 | RA | `qa-agent:qa-requirements-analysis` (bundled) | `Requirements Analysis/` | sources, scope | Analysis Package (JSON), RA workbook |
 | TD | `qa-agent:business-requirements-test-cases-generator` (bundled) | `Test Cases/` | sources, scope; with an RA: its package **and** workbook (the latest version in `Requirements Analysis/`) | test-case workbook, `work/tests.json` |
 | Bug | `qa-agent:bug-report-writer` (bundled) | `bugs/` | the user's description, screenshot or test report; the project context (§5) | one bug report file per bug |
+| Execution | `agentex:execute-test` (AgenTeX plugin), or the user by hand | the AgenTeX project's `test/<suite>/` and `executions/`; the run folder | the latest TD workbook; the suite name from the user | AgenTeX's run folder or `manual-execution-result.md`; bugs in `bugs/` after the user's review |
 
 **RA to TD in one run folder.** Before TD starts, copy `Requirements Analysis/work/source.md`,
 `structure.json`, `source_ids.json`, `map_report.txt`, `map_fingerprint.txt`,
@@ -34,9 +36,7 @@ the RA's (other IDs). A reused map prints the report written when it was made, s
 paths name `Requirements Analysis/work`; the files are in `Test Cases/work`.
 
 **Future phases (not enabled).** A new phase is one row here plus its handoff.
-Planned: Execution - `scripts/to_agentex.py` (in the generator) turns the tests
-into agentex specs, then `agentex:test-execution` runs them; filing the bug
-reports on the tracker.
+Planned: filing the bug reports on the tracker.
 
 ## 3. `qa-run.md`
 
@@ -56,9 +56,12 @@ Skills: qa-requirements-analysis <fingerprint> · generator <fingerprint> · bug
 | RA | v2 | 2026-12-03_10-15-03 | BA answers | Requirements Analysis/<workbook> v1 - BA answers.xlsx | Requirements Analysis/… v2 … |
 | TD | v1 | 2026-12-03_11-00-40 | first design, on RA v2 | Requirements Analysis/… v2 … | Test Cases/<workbook> v1 ….xlsx |
 Open for the BA: <n> (RA findings) / <n> (new TD clarifications, TCQ-)
-| Bug | Title | Severity | Observed | Written |
-| BUG-001 | <title> | Major | ? | 2026-12-03 |
-(after the last enabled phase - Next: "run complete; BA answers: return the workbook and say continue")
+| Run | Date | Mode | Suite | Passed | Failed | Blocked | Other | Bugs | Report |
+| 1 | 2026-12-05 | AgenTeX | us77 | 8 | 2 | 0 | 0 | BUG-002 new, BUG-001 seen again | executions/execu_2026-12-05_10-00-00/ |
+| 2 | 2026-12-08 | manual | - | 10 | 0 | 0 | 0 | BUG-001 retest passed | manual-execution-result.md |
+| Bug | Title | Severity | Observed | Written | Status |
+| BUG-001 | <title> | Major | ? | 2026-12-03 | Open / Retest passed <date> |
+(after TD - Next: "run complete; BA answers: return the workbook and say continue; execute the tests when you ask")
 Next: TD with the RA - say "continue" (here or "qa-agent: continue <this folder>")
 ```
 
@@ -144,9 +147,10 @@ failure, in the folder of the run it belongs to (the story or document under tes
 - **Changes:** a correction is made in the file, with a line at its end
   `Changed <yyyy-mm-dd>: <what and why>`. When the title changes, the file is
   renamed to the new title (the `BUG-NNN` stays) and the bug list is updated.
-- `qa-run.md` keeps a `Bugs` table: `| BUG-NNN | title | severity | observed | written |` -
+- `qa-run.md` keeps a `Bugs` table: `| BUG-NNN | title | severity | observed | written | status |` -
   `observed` is the report's Date (the date the failure was seen; `?` while the report says `(specify date observed)`
-  ), `written` the date the report was written.
+  ), `written` the date the report was written, `status` Open or `Retest passed <date>`
+  (`references/execution.md` §4).
 - After a bug: show the report and its notes, the file path, and what needs
   confirming; there is no next phase to announce.
 
